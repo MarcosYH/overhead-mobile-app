@@ -1,65 +1,65 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
-import '@/global.css';
-
 import { Platform } from 'react-native';
 
+import type { ObjectKind } from '@/types/sky';
+
+/**
+ * Monochrome palette: black and white UI, whatever the system setting.
+ * Colour is only used to tell object families apart (see KindColors) and for states.
+ */
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+  background: '#000000',
+  surface: '#0D0D0D',
+  surfaceRaised: '#1A1A1A',
+  border: '#262626',
+  text: '#FAFAFA',
+  textSecondary: '#A3A3A3',
+  textMuted: '#666666',
+  /** Primary actions: white button with black text */
+  accent: '#FFFFFF',
+  onAccent: '#000000',
+  warning: '#F5A524',
+  danger: '#F87171',
+  success: '#4ADE80',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+/** One colour per object family, used everywhere (globe, list, altitude cut, compass). */
+export const KindColors: Record<ObjectKind, string> = {
+  iss: '#F5A524',
+  aircraft: '#4ADE80',
+  satellite: '#60A5FA',
+  debris: '#A3A3A3',
+};
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+/** The user on the globe and in the altitude cut. */
+export const UserColor = '#FFFFFF';
+
+export const KindLabels: Record<ObjectKind, string> = {
+  iss: 'ISS',
+  aircraft: 'Avion',
+  satellite: 'Satellite',
+  debris: 'Débris',
+};
 
 export const Spacing = {
   half: 2,
   one: 4,
   two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
+  three: 12,
+  four: 16,
+  five: 24,
+  six: 32,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const Radius = {
+  small: 8,
+  medium: 14,
+  large: 20,
+  pill: 999,
+} as const;
+
+/** Native tabs are drawn over the screen content: space to keep free at the bottom. */
+export const BottomTabInset = Platform.select({ ios: 56, android: 80 }) ?? 0;
+
+export const Fonts = {
+  mono: Platform.select({ ios: 'Menlo', default: 'monospace' }),
+};
