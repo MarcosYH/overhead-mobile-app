@@ -15,28 +15,12 @@ Une couche n'importe que depuis les couches situées au-dessus d'elle.
 | Dossier       | Contenu                                                              |
 | ------------- | -------------------------------------------------------------------- |
 | `abstracts/`  | tokens : `colors.ts`, `fonts.ts`, `layout.ts`                        |
-| `base/`       | règles communes construites à partir des tokens (vide pour l'instant) |
+| `base/`       | règles communes construites à partir des tokens : `fonts.ts`         |
 | `components/` | composants de base construits à partir des tokens et de `base/`      |
 
 Source des valeurs : page Figma « Charte graphique & Design system ».
 
-## Composants
-
-| Dossier                        | Rôle                                              |
-| ------------------------------ | ------------------------------------------------- |
-| `src/designSystem/components/` | composants de base, réutilisables (`Typography`…) |
-| `src/components/`              | composants métier ou de page, plus gros           |
-
-Chaque composant = deux fichiers côte à côte, en camelCase :
-
-```
-<componentName>.tsx
-<componentName>.style.ts
-```
-
-- `<componentName>.style.ts` contient les styles et n'utilise que `src/designSystem` (tokens de `abstracts/`, règles de `base/`).
-- Les pages (`src/app/`) n'ont pas de fichier de style : elles assemblent des composants déjà stylés.
-- Un dossier de couche vide est conservé avec un fichier `.gitkeep` vide.
+Rangement des composants, fichiers `.style.ts`, règles de code et checklist : voir [devGuidelines.md](devGuidelines.md).
 
 ## Couleurs
 
@@ -106,13 +90,20 @@ Le zoom +/- (30) est une icône, pas du texte.
 
 ## Chargement des polices
 
-**Pas encore fait** : sans chargement, le texte s'affiche avec la police système.
+Les noms de police suivent le format `Famille-Graisse[Italic]` (ex. `Quicksand-Bold`, `Roboto-LightItalic`). Le type `FontName` liste les 32 noms.
 
-Les noms de police suivent le format `Famille-Graisse[Italic]` (ex. `Quicksand-Bold`, `Roboto-LightItalic`). Le type `FontName` liste les 32 noms. La future table `useFonts` (`expo-font` + paquets `@expo-google-fonts/*`) associe chaque nom à un fichier, retombées comprises, et `satisfies` oblige à n'en oublier aucun :
+- `base/fonts.ts` exporte `FontFiles` : chaque nom → un fichier des paquets `@expo-google-fonts/*`. `satisfies Record<FontName, number>` fait échouer la compilation si un nom manque.
+- `src/app/_layout.tsx` charge la table avec `useFonts` (`expo-font`) et n'affiche rien tant que ce n'est pas fini : l'écran de démarrage reste visible.
+- En cas d'erreur de chargement, l'app continue avec la police système.
+- Chaque fichier est importé depuis son sous-chemin (ex. `@expo-google-fonts/quicksand/700Bold`) : seuls les fichiers utilisés sont embarqués.
 
-```ts
-const FontFiles = { 'Quicksand-BoldItalic': Quicksand_700Bold, 'DMMono-Bold': DMMono_500Medium, /* … */ } satisfies Record<FontName, number>;
-```
+Retombées :
+
+| Nom                                 | Fichier utilisé            |
+| ----------------------------------- | -------------------------- |
+| `Quicksand-*Italic`                 | version droite             |
+| `SpaceGrotesk-*Italic`              | version droite             |
+| `DMMono-Bold` / `DMMono-BoldItalic` | `500Medium` (et son italique) |
 
 Rester sur `useFonts` : avec le plugin de config `expo-font`, les noms viennent des fichiers et ces alias n'existent pas. Changer de méthode ne toucherait que `fontName` dans `typography.style.ts`.
 
@@ -120,18 +111,3 @@ Rester sur `useFonts` : avec le plugin de config `expo-font`, les noms viennent 
 
 1. Ajouter la clé dans le bon fichier de `abstracts/`.
 2. Ne jamais écrire de valeur brute (hex, police, espacement) en dehors de `src/designSystem`.
-
-## Règles
-
-- Noms de 4 lettres minimum, noms de fichiers en camelCase.
-- Types juste après les imports, bloc principal en premier, helpers ensuite.
-- Pas de commentaires.
-
-## Checklist avant de terminer
-
-```bash
-npx expo lint
-npx tsc --noEmit
-```
-
-Vérifier sur iOS et Android.
