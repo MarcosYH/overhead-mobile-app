@@ -1,12 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
-import { formatAltitude } from '@/utils/format';
+import { Colors, FontFamily, Radius, Spacing } from '@/design-system';
+import { formatAltitude } from '@/utils';
 
 export type AltitudeLayer = {
   key: string;
   label: string;
-  /** Typical altitude of the layer (median of its objects when there are some) */
   altitudeKm: number;
   count: number;
   color: string;
@@ -14,17 +13,13 @@ export type AltitudeLayer = {
 };
 
 type Props = {
-  /** Ordered from the highest to the lowest */
   layers: AltitudeLayer[];
   onPressLayer?: (layer: AltitudeLayer) => void;
 };
 
 const MAX_DOTS = 24;
 
-/**
- * Vertical cut from the ground to the geostationary orbit.
- * Layers are evenly spaced (non-linear scale) so that 11 km and 36 000 km both stay readable.
- */
+// Layers are evenly spaced (non-linear scale) so that 11 km and 36 000 km both stay readable.
 export function AltitudeScale({ layers, onPressLayer }: Props) {
   return (
     <View style={styles.container}>
@@ -103,7 +98,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
     padding: Spacing.three,
-    borderRadius: Radius.medium,
+    borderRadius: Radius.lg,
     backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -119,20 +114,19 @@ const styles = StyleSheet.create({
   altitude: {
     color: Colors.text,
     fontSize: 17,
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
+    fontFamily: FontFamily.monoMedium,
   },
   count: {
     fontSize: 20,
-    fontWeight: '800',
-    fontVariant: ['tabular-nums'],
+    fontFamily: FontFamily.monoMedium,
   },
   label: {
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: FontFamily.bold,
   },
   hint: {
     color: Colors.textMuted,
+    fontFamily: FontFamily.medium,
     fontSize: 12,
   },
   dots: {
@@ -149,6 +143,7 @@ const styles = StyleSheet.create({
   },
   more: {
     color: Colors.textSecondary,
+    fontFamily: FontFamily.medium,
     fontSize: 11,
     marginLeft: 2,
   },
