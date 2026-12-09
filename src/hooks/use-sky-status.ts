@@ -1,22 +1,21 @@
-import type { IconName } from '@/components/icon';
-import { AIRCRAFT_WEB_UNAVAILABLE, useSky } from '@/context/sky-context';
+import { AIRCRAFT_WEB_UNAVAILABLE, useSky } from '@/context';
+import type { IconName } from '@/design-system';
 
 type Banner = { message: string; tone: 'info' | 'warning' | 'error'; icon: IconName } | null;
 
-/** The one message worth showing at the top of a screen (offline, cache, GPS…). */
 export function useSkyStatus(): Banner {
   const { offline, orbitsStatus, aircraftStatus, locationStatus, location } = useSky();
 
   if (!location && locationStatus === 'denied') {
     return {
-      message: 'Position refusée : choisis une ville dans Infos pour voir le ciel au-dessus de toi.',
+      message: 'Position refusée : choisis une ville dans Profil pour voir le ciel au-dessus de toi.',
       tone: 'warning',
       icon: 'location',
     };
   }
   if (!location && locationStatus === 'error') {
     return {
-      message: 'Position introuvable : active la localisation ou choisis une ville dans Infos.',
+      message: 'Position introuvable : active la localisation ou choisis une ville dans Profil.',
       tone: 'warning',
       icon: 'location',
     };
