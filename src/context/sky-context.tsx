@@ -1,54 +1,63 @@
 import * as Location from 'expo-location';
 import {
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from 'react';
 import { AppState, Platform } from 'react-native';
 import type { OMMJsonObject, SatRec } from 'satellite.js';
 
-import { loadGroup, ORBIT_GROUPS, type OrbitGroup } from '@/services/celestrak';
-import { HttpError, isNetworkError } from '@/services/http';
-import { fetchIssPosition, ISS_NORAD_ID, type IssPosition } from '@/services/iss';
 import {
   cancelReminder,
-  loadReminders,
   ensurePermission,
+  loadReminders,
   notifyNow,
+  readJson,
+  type Reminders,
+  removeKeys,
   saveReminders,
   schedulePassReminder,
-  type Reminders,
-} from '@/services/notifications';
-import { fetchAircraft } from '@/services/opensky';
-import { fetchRoute, isPlausibleRoute } from '@/services/routes';
-import { readJson, removeKeys, StorageKeys, writeJson } from '@/services/storage';
-import { fetchCloudCover, type CloudForecast } from '@/services/weather';
-import type { FlightRoute, LoadState, ObjectKind, Pass, SkyObject, UserLocation } from '@/types/sky';
-import { closestApproach } from '@/utils/approach';
-import { formatAltitude } from '@/utils/format';
-import { cardinalName, distanceKm } from '@/utils/geo';
+  StorageKeys,
+  writeJson,
+} from '@/lib';
 import {
+  type CloudForecast,
+  fetchAircraft,
+  fetchCloudCover,
+  fetchIssPosition,
+  fetchRoute,
+  HttpError,
+  isNetworkError,
+  isPlausibleRoute,
+  ISS_NORAD_ID,
+  type IssPosition,
+  loadGroup,
+  ORBIT_GROUPS,
+  type OrbitGroup,
+} from '@/services';
+import type { FlightRoute, LoadState, Pass, SkyObject, ToggleableKind, UserLocation } from '@/types';
+import {
+  cardinalName,
+  closestApproach,
   computePasses,
+  distanceKm,
+  formatAltitude,
   lookAnglesAt,
   lookAnglesTo,
   positionAt,
   toOrbitRecord,
   visibleFrom,
-} from '@/utils/orbit';
+} from '@/utils';
 
-/** Satellites lower than this above the horizon are not "above me". */
 export const MIN_ELEVATION_DEG = 10;
 const AIRCRAFT_REFRESH_MS = 30_000;
-/** Plane alert: a plane passing within this ground distance of the user… */
 export const PLANE_ALERT_RADIUS_KM = 5;
-/** …in the next minutes (planes are refreshed every 30 s). */
 const PLANE_ALERT_HORIZON_S = 180;
-/** The same plane is not announced twice within this delay. */
 const PLANE_ALERT_COOLDOWN_MS = 20 * 60_000;
 const ISS_REFRESH_MS = 5_000;
 const SATELLITES_REFRESH_MS = 10_000;
@@ -67,7 +76,6 @@ export type OrbitEntry = {
   satrec: SatRec;
 };
 
-export type ToggleableKind = Exclude<ObjectKind, 'iss'>;
 export type VisibleKinds = Record<ToggleableKind, boolean>;
 export type LiveChannel = 'aircraft' | 'iss';
 
@@ -78,7 +86,6 @@ type FeedStatus = {
 };
 
 type OrbitsStatus = FeedStatus & {
-  /** Some groups come from an old cache because the download failed */
   stale: boolean;
   count: number;
 };
@@ -91,7 +98,6 @@ type SkyContextValue = {
   requestGpsLocation: () => Promise<void>;
   setManualLocation: (location: UserLocation) => void;
 
-  /** ISS + nearby planes + satellites/debris above the horizon */
   objects: SkyObject[];
   iss: SkyObject | null;
   issPasses: Pass[];
@@ -99,19 +105,16 @@ type SkyContextValue = {
   issStatus: FeedStatus;
   orbitsStatus: OrbitsStatus;
   clouds: CloudForecast | null;
-  /** True when the last network calls failed: the app shows cached data */
   offline: boolean;
 
   findObject: (id: string) => SkyObject | undefined;
   orbitFor: (id: string) => OrbitEntry | undefined;
   refresh: () => Promise<void>;
-  /** Starts the polling of a live feed while a screen is focused (returns the cleanup). */
   subscribe: (channels: LiveChannel[]) => () => void;
 
   visibleKinds: VisibleKinds;
   toggleKind: (kind: ToggleableKind) => void;
 
-  /** Notification when a plane is about to pass right above the user (app open) */
   planeAlerts: boolean;
   /** Returns an error message when the notification permission is refused */
   setPlaneAlerts: (enabled: boolean) => Promise<string | null>;
@@ -220,7 +223,6 @@ export function SkyProvider({ children }: { children: ReactNode }) {
   const [satellites, setSatellites] = useState<SkyObject[]>([]);
 
   const [aircraft, setAircraft] = useState<SkyObject[]>([]);
-  /** Callsign → route (null = unknown), from adsbdb */
   const [routes, setRoutes] = useState<Record<string, FlightRoute | null>>({});
   const [aircraftStatus, setAircraftStatus] = useState<FeedStatus>(idle);
 
@@ -245,8 +247,6 @@ export function SkyProvider({ children }: { children: ReactNode }) {
 
   const orbitsById = useMemo(() => new Map(orbits.map((o) => [o.id, o])), [orbits]);
   const issOrbit = orbitsById.get(`sat-${ISS_NORAD_ID}`);
-
-  // ---------- Position ----------
 
   const requestGpsLocation = useCallback(async () => {
     await removeKeys([StorageKeys.manualLocation]);
@@ -291,7 +291,6 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     void writeJson(StorageKeys.manualLocation, value);
   }, []);
 
-  // Initial load: saved preferences, then GPS (unless the user picked a city before).
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -319,14 +318,10 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     };
   }, [requestGpsLocation]);
 
-  // ---------- App state (no polling in the background) ----------
-
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => setAppActive(state === 'active'));
     return () => subscription.remove();
   }, []);
-
-  // ---------- Orbits (CelesTrak, once a day) ----------
 
   const loadOrbits = useCallback(async () => {
     setOrbitsStatus((s) => ({ ...s, state: 'loading', error: null }));
@@ -359,8 +354,6 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [loadOrbits]);
 
-  // ---------- Satellites positions (computed on the phone) ----------
-
   useEffect(() => {
     if (!location || orbits.length === 0 || !appActive) return;
     const compute = () => {
@@ -379,8 +372,6 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     };
   }, [location, orbits, appActive]);
 
-  // ---------- Next ISS passes ----------
-
   useEffect(() => {
     if (!location || !issOrbit) return;
     const timer = setTimeout(() => {
@@ -389,10 +380,7 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [location, issOrbit]);
 
-  // Drop passes that are over (checked with the satellites tick).
   const upcomingPasses = useMemo(() => issPasses.filter((p) => p.end.getTime() > now), [issPasses, now]);
-
-  // ---------- Planes (OpenSky) ----------
 
   const loadAircraft = useCallback(async () => {
     if (!location) return;
@@ -421,7 +409,6 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     };
   }, [location, subscribers.aircraft, appActive, loadAircraft]);
 
-  // Routes of the planes around (departure / arrival), fetched once per callsign, a few at a time.
   useEffect(() => {
     const missing = [
       ...new Set(aircraft.map((p) => p.callsign).filter((c): c is string => !!c && !(c in routes))),
@@ -447,8 +434,6 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     };
   }, [aircraft, routes]);
 
-  // ---------- ISS live position (wheretheiss.at) ----------
-
   const loadIss = useCallback(async () => {
     try {
       setLiveIss(await fetchIssPosition());
@@ -467,8 +452,6 @@ export function SkyProvider({ children }: { children: ReactNode }) {
       clearInterval(interval);
     };
   }, [subscribers.iss, appActive, loadIss]);
-
-  // ---------- Clouds (Open-Meteo) ----------
 
   const loadClouds = useCallback(async () => {
     if (!location) return;
@@ -489,11 +472,8 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     };
   }, [location, appActive, loadClouds]);
 
-  // ---------- Derived data ----------
-
   const iss = useMemo<SkyObject | null>(() => {
     if (!location) return null;
-    // Live position when fresh, otherwise computed from the orbit.
     if (liveIss && now - liveIss.updatedAt < 60_000) return issFromLive(liveIss, location);
     if (!issOrbit) return liveIss ? issFromLive(liveIss, location) : null;
     const date = new Date(now);
@@ -519,7 +499,6 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     (id: string): SkyObject | undefined => {
       const found = objectsById.get(id);
       if (found || !location) return found;
-      // A satellite below the horizon (e.g. a favourite): compute its position now.
       const orbit = orbitsById.get(id);
       if (!orbit) return undefined;
       const date = new Date();
@@ -533,7 +512,9 @@ export function SkyProvider({ children }: { children: ReactNode }) {
   const orbitFor = useCallback((id: string) => orbitsById.get(id), [orbitsById]);
 
   const offline =
-    (aircraftStatus.error === 'Pas de connexion' || issStatus.error === 'Pas de connexion') &&
+    // Offline only when both live feeds fail (one failing API is not a lost connection).
+    aircraftStatus.error === 'Pas de connexion' &&
+    issStatus.error === 'Pas de connexion' &&
     orbitsStatus.state !== 'loading';
 
   const refresh = useCallback(async () => {
@@ -555,15 +536,11 @@ export function SkyProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
-  // ---------- Plane alert ----------
-
-  // While the alert is on, planes keep being refreshed (app open only: no background polling).
   useEffect(() => {
     if (!planeAlerts || Platform.OS === 'web') return;
     return subscribe(['aircraft']);
   }, [planeAlerts, subscribe]);
 
-  // Every new batch of planes: announce those about to fly right above the user.
   useEffect(() => {
     if (!planeAlerts || !location || !appActive) return;
     const now = Date.now();
@@ -593,8 +570,6 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     await writeJson(StorageKeys.planeAlerts, enabled);
     return null;
   }, []);
-
-  // ---------- Preferences ----------
 
   const toggleKind = useCallback((kind: ToggleableKind) => {
     setVisibleKinds((current) => {
@@ -679,7 +654,6 @@ export function useSky(): SkyContextValue {
   return context;
 }
 
-/** Keeps the given live feeds refreshing while the calling screen is focused. */
 export function useLiveFeeds(channels: LiveChannel[], focused: boolean) {
   const { subscribe } = useSky();
   const key = channels.join(',');
