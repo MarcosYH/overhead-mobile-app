@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AltitudeScale, type AltitudeLayer } from '@/components/altitude-scale';
-import { Colors, KindColors, Radius, Spacing, UserColor } from '@/constants/theme';
-import type { SkyObject } from '@/types/sky';
-import { formatNumber } from '@/utils/format';
-import { GEO_ALTITUDE_KM } from '@/utils/geo';
+import { Colors, FontFamily, KindColors, Radius, Spacing, UserColor } from '@/design-system';
+import type { SkyObject } from '@/types';
+import { formatNumber, GEO_ALTITUDE_KM } from '@/utils';
+
+import { type AltitudeLayer, AltitudeScale } from './altitude-scale';
 
 export type LayerFilter = 'all' | 'aircraft' | 'satellite' | 'debris';
 
@@ -17,7 +17,6 @@ type LayerDef = Omit<AltitudeLayer, 'count' | 'altitudeKm'> & {
 
 const isSatellite = (o: SkyObject) => o.kind === 'satellite';
 
-/** From the highest to the lowest, like looking up from the ground. */
 const LAYERS: LayerDef[] = [
   {
     key: 'geo',
@@ -83,13 +82,10 @@ function median(values: number[]): number {
 
 type Props = {
   objects: SkyObject[];
-  /** "Toulon" */
   placeLabel?: string;
-  /** Tapping a layer opens the list filtered on that family */
   onSelectLayer: (filter: LayerFilter) => void;
 };
 
-/** Altitude cut (F5): every object above the user, layer by layer, from the ground to 36 000 km. */
 export function AltitudeCut({ objects, placeLabel, onSelectLayer }: Props) {
   const layers = useMemo(
     () =>
@@ -136,12 +132,13 @@ const styles = StyleSheet.create({
   },
   summary: {
     color: Colors.textSecondary,
+    fontFamily: FontFamily.medium,
     fontSize: 15,
     paddingHorizontal: Spacing.four,
   },
   summaryNumber: {
     color: Colors.text,
-    fontWeight: '800',
+    fontFamily: FontFamily.extraBold,
     fontSize: 18,
   },
   ground: {
@@ -156,18 +153,18 @@ const styles = StyleSheet.create({
   groundMarker: {
     width: 16,
     height: 16,
-    borderRadius: Radius.small / 2,
+    borderRadius: Radius.md / 2,
     backgroundColor: UserColor,
   },
   groundText: {
     flex: 1,
     color: UserColor,
     fontSize: 15,
-    fontWeight: '700',
+    fontFamily: FontFamily.bold,
   },
   scaleNote: {
     color: Colors.textMuted,
     fontSize: 12,
-    fontStyle: 'italic',
+    fontFamily: FontFamily.medium,
   },
 });
