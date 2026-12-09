@@ -1,11 +1,15 @@
-import { DarkTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { DarkTheme, Stack, type Theme, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
-import { Colors } from '@/constants/theme';
-import { SkyProvider } from '@/context/sky-context';
-import { configureNotifications } from '@/services/notifications';
+import { SkyProvider } from '@/context';
+import { Colors, Fonts } from '@/design-system';
+import { configureNotifications } from '@/lib';
 
 configureNotifications();
+SplashScreen.preventAutoHideAsync();
 
 const theme: Theme = {
   ...DarkTheme,
@@ -19,25 +23,22 @@ const theme: Theme = {
   },
 };
 
-/**
- * Root stack: the 4 tabs, plus the detail sheet (pushed over the tabs with the object id)
- * and the Infos screen (opened from the header button).
- */
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(Fonts);
+  const ready = fontsLoaded || !!fontError;
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
+
   return (
     <ThemeProvider value={theme}>
       <SkyProvider>
         <StatusBar style="light" />
-        <Stack
-          screenOptions={{
-            headerStyle: { backgroundColor: Colors.background },
-            headerTintColor: Colors.text,
-            contentStyle: { backgroundColor: Colors.background },
-            headerBackButtonDisplayMode: 'minimal',
-          }}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="object/[id]" options={{ title: '' }} />
-          <Stack.Screen name="info" options={{ title: 'Infos', presentation: 'modal' }} />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.background } }}>
+          <Stack.Screen name="(tabs)" />
         </Stack>
       </SkyProvider>
     </ThemeProvider>
