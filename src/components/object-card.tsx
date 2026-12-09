@@ -1,17 +1,13 @@
+import { Image } from 'expo-image';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
-import type { SkyObject } from '@/types/sky';
-import { formatAltitude, formatDistance } from '@/utils/format';
-import { cardinalShort } from '@/utils/geo';
-
-import { Icon } from './icon';
-import { KindBadge } from './kind-badge';
+import { Colors, KindBadge, Radius, Spacing, Type } from '@/design-system';
+import type { SkyObject } from '@/types';
+import { cardinalShort, formatAltitude, formatDistance } from '@/utils';
 
 type Props = {
   object: SkyObject;
-  /** Overrides the default second line (e.g. "passe dans 12 min" for the ISS) */
   subtitle?: string;
   favorite?: boolean;
   onPress: (id: string) => void;
@@ -32,68 +28,57 @@ export function describeObject(object: SkyObject): string {
   return `${altitude} · ${position}`;
 }
 
-/** One row of the "Au-dessus de moi" list. */
 export const ObjectCard = memo(function ObjectCard({ object, subtitle, favorite, onPress }: Props) {
+  const second = subtitle ?? describeObject(object);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${object.name}, ${subtitle ?? describeObject(object)}`}
+      accessibilityLabel={`${object.name}, ${second}`}
       onPress={() => onPress(object.id)}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <KindBadge kind={object.kind} />
       <View style={styles.texts}>
-        <View style={styles.titleRow}>
-          <Text style={styles.name} numberOfLines={1}>
-            {object.name}
-          </Text>
-          {favorite && <Icon name="starFill" size={13} color={Colors.warning} />}
-        </View>
-        <Text
-          style={[styles.subtitle, object.kind === 'iss' && styles.subtitleIss]}
-          numberOfLines={1}>
-          {subtitle ?? describeObject(object)}
+        <Text style={styles.name} numberOfLines={1}>
+          {favorite ? '★ ' : ''}
+          {object.name}
+        </Text>
+        <Text style={styles.subtitle} numberOfLines={1}>
+          {second}
         </Text>
       </View>
-      <Icon name="chevron" size={14} color={Colors.textMuted} />
+      <Image source={require('@/assets/icons/chevron.svg')} style={styles.chevron} contentFit="contain" />
     </Pressable>
   );
 });
 
 const styles = StyleSheet.create({
-  card: {
+  row: {
+    height: 60,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-    padding: Spacing.three,
-    marginHorizontal: Spacing.four,
-    borderRadius: Radius.medium,
-    backgroundColor: Colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: 10,
+    marginHorizontal: Spacing.five,
+    borderRadius: Radius.lg,
   },
   pressed: {
-    opacity: 0.75,
+    backgroundColor: Colors.surface,
   },
   texts: {
     flex: 1,
-    gap: 2,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
+    gap: Spacing.half,
   },
   name: {
+    ...Type.label,
     color: Colors.text,
-    fontSize: 16,
-    fontWeight: '600',
-    flexShrink: 1,
   },
   subtitle: {
+    ...Type.dataSmall,
     color: Colors.textSecondary,
-    fontSize: 13,
   },
-  subtitleIss: {
-    color: Colors.text,
+  chevron: {
+    width: 16,
+    height: 16,
   },
 });
