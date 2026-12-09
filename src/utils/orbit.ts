@@ -2,17 +2,18 @@ import {
   degreesLat,
   degreesLong,
   ecfToLookAngles,
+  type EcfVec3,
   eciToEcf,
   eciToGeodetic,
   geodeticToEcf,
   gstime,
   json2satrec,
-  propagate,
   type OMMJsonObject,
+  propagate,
   type SatRec,
 } from 'satellite.js';
 
-import type { Coordinates, GroundPoint, Pass } from '@/types/sky';
+import type { Coordinates, GroundPoint, Pass } from '@/types';
 
 const DEG = 180 / Math.PI;
 const RAD = Math.PI / 180;
@@ -32,7 +33,7 @@ export type LookAngles = {
   rangeKm: number;
 };
 
-/** Parses a CelesTrak OMM JSON record. Returns null for records satellite.js rejects. */
+/** Returns null for records satellite.js rejects. */
 export function toOrbitRecord(omm: OMMJsonObject): OrbitRecord | null {
   try {
     const satrec = json2satrec(omm);
@@ -43,7 +44,6 @@ export function toOrbitRecord(omm: OMMJsonObject): OrbitRecord | null {
   }
 }
 
-/** Position of a satellite above the Earth at a given date (SGP4 propagation). */
 export function positionAt(satrec: SatRec, date: Date): OrbitState | null {
   const pv = propagate(satrec, date);
   if (!pv) return null;
@@ -59,35 +59,26 @@ export function positionAt(satrec: SatRec, date: Date): OrbitState | null {
   };
 }
 
-/** Where to look from `observer` to see a satellite at `date`. */
 export function lookAnglesAt(satrec: SatRec, observer: Coordinates, date: Date): LookAngles | null {
   const pv = propagate(satrec, date);
   if (!pv) return null;
-  const ecf = eciToEcf(pv.position, gstime(date));
-  const look = ecfToLookAngles(toObserver(observer), ecf);
-  return {
-    azimuthDeg: look.azimuth * DEG,
-    elevationDeg: look.elevation * DEG,
-    rangeKm: look.rangeSat,
-  };
+  return lookAnglesFromEcf(eciToEcf(pv.position, gstime(date)), observer);
 }
 
-/** Same as `lookAnglesAt`, for an object whose position is already known (ISS from wheretheiss.at). */
 export function lookAnglesTo(target: GroundPoint, observer: Coordinates): LookAngles {
   const ecf = geodeticToEcf({
     latitude: target.latitude * RAD,
     longitude: target.longitude * RAD,
     height: target.altitudeKm,
   });
-  const look = ecfToLookAngles(toObserver(observer), ecf);
-  return {
-    azimuthDeg: look.azimuth * DEG,
-    elevationDeg: look.elevation * DEG,
-    rangeKm: look.rangeSat,
-  };
+  return lookAnglesFromEcf(ecf, observer);
 }
 
-/** Points along the orbit, from `minutesBefore` to `minutesAfter` around now. */
+function lookAnglesFromEcf(ecf: EcfVec3<number>, observer: Coordinates): LookAngles {
+  const look = ecfToLookAngles(toObserver(observer), ecf);
+  return { azimuthDeg: look.azimuth * DEG, elevationDeg: look.elevation * DEG, rangeKm: look.rangeSat };
+}
+
 export function groundTrack(
   satrec: SatRec,
   minutesBefore: number,
@@ -109,7 +100,6 @@ export function groundTrack(
   return points;
 }
 
-/** Orbital period in minutes (from the mean motion, in revolutions per day). */
 export function orbitalPeriodMinutes(omm: OMMJsonObject): number {
   const meanMotion = Number(omm.MEAN_MOTION);
   return meanMotion > 0 ? 1440 / meanMotion : 90;
@@ -118,15 +108,11 @@ export function orbitalPeriodMinutes(omm: OMMJsonObject): number {
 type PassOptions = {
   from?: Date;
   hours?: number;
-  /** Minimum height above the horizon for the pass to count */
   minElevationDeg?: number;
   maxPasses?: number;
 };
 
-/**
- * Next passes of a satellite above the observer's horizon.
- * Coarse 30 s scan, then each rise/set is refined to the second.
- */
+// Coarse 30 s scan, then each rise / set is refined to the second.
 export function computePasses(
   satrec: SatRec,
   observer: Coordinates,
@@ -136,7 +122,6 @@ export function computePasses(
   const endTime = from.getTime() + hours * 3600_000;
   const elevationAt = (t: number) => lookAnglesAt(satrec, observer, new Date(t))?.elevationDeg ?? -90;
 
-  // Finds the exact moment the elevation crosses the threshold between t0 (below) and t1 (above), or the reverse.
   const refine = (t0: number, t1: number, rising: boolean) => {
     let lo = t0;
     let hi = t1;
@@ -203,10 +188,7 @@ export type SkySnapshotEntry<T> = {
   look: LookAngles;
 };
 
-/**
- * Propagates every orbit at `date` and keeps those above `minElevationDeg` for the observer.
- * One GMST per call and one SGP4 per object: this is what runs every few seconds.
- */
+// Runs every few seconds: one GMST per call and one SGP4 per object.
 export function visibleFrom<T extends { satrec: SatRec }>(
   items: T[],
   observer: Coordinates,
@@ -244,7 +226,6 @@ function toObserver({ latitude, longitude }: Coordinates) {
   return { latitude: latitude * RAD, longitude: longitude * RAD, height: 0 };
 }
 
-/** "1998-067A" → 1998 */
 export function launchYear(intlDesignator?: string): number | undefined {
   const year = Number(intlDesignator?.slice(0, 4));
   return Number.isFinite(year) && year > 1950 ? year : undefined;

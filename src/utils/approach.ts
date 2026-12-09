@@ -1,4 +1,4 @@
-import type { Coordinates, SkyObject } from '@/types/sky';
+import type { Coordinates, SkyObject } from '@/types';
 
 import { bearingDeg, elevationDeg } from './geo';
 
@@ -6,11 +6,8 @@ const KM_PER_DEG_LAT = 110.57;
 const KM_PER_DEG_LON_EQUATOR = 111.32;
 
 export type Approach = {
-  /** Seconds from the position time until the plane is closest to the user */
   inSeconds: number;
-  /** Ground distance between the user and the point under the plane at that moment */
   distanceKm: number;
-  /** Where to look at that moment */
   azimuthDeg: number;
   elevationDeg: number;
 };
@@ -30,7 +27,6 @@ export function closestApproach(
   // Plane position relative to the user (km, x = east, y = north).
   const x = (plane.longitude - user.longitude) * kmPerDegLon;
   const y = (plane.latitude - user.latitude) * KM_PER_DEG_LAT;
-  // Velocity (km/s).
   const heading = (plane.headingDeg * Math.PI) / 180;
   const speed = plane.speedKmh / 3600;
   const vx = speed * Math.sin(heading);
