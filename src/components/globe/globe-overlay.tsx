@@ -1,8 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Colors, Radius, Spacing, Type } from '@/design-system';
 
-/** "Loading" / "error + retry" layer shown over the globe (native and web). */
 export function GlobeOverlay({
   ready,
   error,
@@ -46,13 +45,13 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   text: {
+    ...Type.caption,
     color: Colors.textSecondary,
-    fontSize: 14,
     textAlign: 'center',
   },
   hint: {
+    ...Type.dataSmall,
     color: Colors.textMuted,
-    fontSize: 12,
     textAlign: 'center',
   },
   retry: {
@@ -63,7 +62,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surfaceRaised,
   },
   retryText: {
+    ...Type.label,
     color: Colors.text,
-    fontWeight: '600',
   },
 });

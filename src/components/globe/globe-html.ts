@@ -1,11 +1,6 @@
-/**
- * CesiumJS page loaded in the WebView (the "assets/globe.html" of the spec, kept as a TS string
- * so Metro bundles it without extra file-loading code).
- *
- * React Native → page: `window.overhead.update(payload)` through `injectJavaScript`.
- * Page → React Native: `ReactNativeWebView.postMessage(JSON)` with `ready`, `select` or `error`.
- * On the web (globe-view.web.tsx), the same page runs in an <iframe> and uses `window.postMessage`.
- */
+// React Native → page: `window.overhead.update(payload)` through `injectJavaScript`.
+// Page → React Native: `ReactNativeWebView.postMessage(JSON)` with `ready`, `select` or `error`.
+// On the web (globe-view.web.tsx), the same page runs in an <iframe> and uses `window.postMessage`.
 
 export const CESIUM_VERSION = '1.120.0';
 export const CESIUM_BASE_URL = `https://cdn.jsdelivr.net/npm/cesium@${CESIUM_VERSION}/Build/Cesium/`;
@@ -19,7 +14,6 @@ export function buildGlobeHtml({
 }: {
   background: string;
   mapStyle: MapStyle;
-  /** CSS colours for `user`, `iss`, `aircraft`, `satellite` and `debris` */
   colors: Record<'user' | 'iss' | 'aircraft' | 'satellite' | 'debris', string>;
 }): string {
   return `<!doctype html>
@@ -29,7 +23,9 @@ export function buildGlobeHtml({
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <link rel="stylesheet" href="${CESIUM_BASE_URL}Widgets/widgets.css" />
 <style>
-  html, body, #globe { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: ${background}; }
+  html, body, #globe { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+  /* Every touch (pinch, drag, rotate) goes to CesiumJS, never to the WebView page zoom or scroll. */
+  html, body, #globe, canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .cesium-viewer-bottom { opacity: 0.55; transform: scale(0.75); transform-origin: left bottom; }
   .cesium-widget-credits { font-size: 9px; }
 </style>
@@ -77,27 +73,25 @@ export function buildGlobeHtml({
   var scene = viewer.scene;
   // No day / night shading: the night side would turn black. The clock still places the Sun and the Moon.
   scene.globe.enableLighting = false;
-  // Objects on the far side of the Earth are hidden by the globe.
   scene.globe.depthTestAgainstTerrain = true;
   viewer.clock.shouldAnimate = false;
   viewer.clock.currentTime = Cesium.JulianDate.now();
   scene.fog.enabled = false;
-  // Our corner of the solar system: stars, the Sun and the Moon at their real positions.
   scene.skyBox.show = true;
   scene.sun.show = true;
   scene.moon.show = true;
-  // No blue atmosphere halo: crisp black and white look.
-  if (scene.skyAtmosphere) scene.skyAtmosphere.show = false;
+  if (scene.skyAtmosphere) scene.skyAtmosphere.show = true;
   scene.globe.showGroundAtmosphere = false;
-  scene.backgroundColor = Cesium.Color.fromCssColorString(${JSON.stringify(background)});
-  scene.globe.baseColor = Cesium.Color.fromCssColorString('#111111');
-  // Pinch / scroll zoom from 20 km (planes) up to beyond the geostationary orbit.
+  scene.backgroundColor = Cesium.Color.BLACK;
+  scene.globe.baseColor = Cesium.Color.fromCssColorString('#0B1E3A');
   var controller = scene.screenSpaceCameraController;
+  controller.enableInputs = true;
   controller.enableZoom = true;
-  controller.minimumZoomDistance = 2000;
+  controller.enableRotate = true;
+  controller.enableTilt = true;
+  controller.minimumZoomDistance = 500;
 
   // Detailed map tiles from Esri (free, no key, CORS enabled), loaded on demand while zooming.
-  // "map": dark grey canvas + place names. "satellite": World Imagery photos + borders and place names.
   var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
   function esriLayer(service, maximumLevel, credit) {
     return new Cesium.ImageryLayer(new Cesium.UrlTemplateImageryProvider({
@@ -124,7 +118,7 @@ export function buildGlobeHtml({
     scene.requestRender();
   }
   setStyle(${JSON.stringify(mapStyle)});
-  controller.maximumZoomDistance = 150000000;
+  controller.maximumZoomDistance = 1000000000;
 
   var CSS_COLORS = ${JSON.stringify(colors)};
   var COLORS = {};
@@ -142,7 +136,7 @@ export function buildGlobeHtml({
     return Cesium.Cartesian3.fromDegrees(p.longitude, p.latitude, Math.max(0, p.altitudeKm) * 1000);
   }
 
-  // ---- Planes move smoothly between two OpenSky updates (every 30 s): dead reckoning ----
+  // Dead reckoning: planes move smoothly between two OpenSky updates (every 30 s).
   // The position is pushed forward along the heading at the plane speed, for at most 90 s.
   var EARTH_RADIUS_M = 6371000;
   var MAX_EXTRAPOLATION_S = 90;
@@ -189,7 +183,7 @@ export function buildGlobeHtml({
       userEntity = viewer.entities.add({
         id: '__user',
         position: pos,
-        point: { pixelSize: 11, color: COLORS.user, outlineColor: Cesium.Color.BLACK, outlineWidth: 3 },
+        point: { pixelSize: 16, color: COLORS.user, outlineColor: Cesium.Color.fromCssColorString('#161412'), outlineWidth: 2 },
         label: {
           text: 'Toi',
           font: '600 13px sans-serif',
@@ -205,7 +199,6 @@ export function buildGlobeHtml({
     }
   }
 
-  // ---- Icons (SVG, drawn as billboards): a plane seen from above (nose up = north) and the ISS ----
   function svgImage(svg) {
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
@@ -217,17 +210,13 @@ export function buildGlobeHtml({
   var ISS_IMAGE = svgImage(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 60">' +
       '<g stroke="#000" stroke-width="1.5">' +
-      // Solar arrays (4 pairs)
       '<rect x="4" y="3" width="9" height="22" fill="' + CSS_COLORS.iss + '"/><rect x="4" y="35" width="9" height="22" fill="' + CSS_COLORS.iss + '"/>' +
       '<rect x="16" y="3" width="9" height="22" fill="' + CSS_COLORS.iss + '"/><rect x="16" y="35" width="9" height="22" fill="' + CSS_COLORS.iss + '"/>' +
       '<rect x="71" y="3" width="9" height="22" fill="' + CSS_COLORS.iss + '"/><rect x="71" y="35" width="9" height="22" fill="' + CSS_COLORS.iss + '"/>' +
       '<rect x="83" y="3" width="9" height="22" fill="' + CSS_COLORS.iss + '"/><rect x="83" y="35" width="9" height="22" fill="' + CSS_COLORS.iss + '"/>' +
-      // Main truss
       '<rect x="2" y="27" width="92" height="6" fill="#E5E5E5"/>' +
-      // Pressurised modules
       '<rect x="40" y="12" width="16" height="36" rx="4" fill="#FAFAFA"/>' +
       '<rect x="32" y="22" width="32" height="16" rx="4" fill="#D4D4D4"/>' +
-      // Radiators
       '<rect x="30" y="44" width="6" height="12" fill="#A3A3A3"/><rect x="60" y="4" width="6" height="12" fill="#A3A3A3"/>' +
       '</g></svg>'
   );
@@ -243,7 +232,6 @@ export function buildGlobeHtml({
           image: PLANE_IMAGE,
           width: planeSize,
           height: planeSize,
-          // Rotation relative to north on the globe, following the plane heading.
           rotation: -Cesium.Math.toRadians(o.headingDeg || 0),
           alignedAxis: Cesium.Cartesian3.UNIT_Z,
           scaleByDistance: FAR_SCALE,
@@ -307,11 +295,11 @@ export function buildGlobeHtml({
     updateRoutes(objects, focusId);
   }
 
-  // ---- Flight routes: dashed line to the arrival airport, solid line from the departure one (focused plane) ----
+  // Dashed line to the arrival airport, solid line from the departure one (focused plane only).
   var routeEntities = {};
   var airportEntities = {};
 
-  function airportMarker(airport) {
+  function airportMarker(airport, showLabel) {
     if (airportEntities[airport.code]) return;
     airportEntities[airport.code] = viewer.entities.add({
       id: 'airport:' + airport.code,
@@ -319,6 +307,7 @@ export function buildGlobeHtml({
       point: { pixelSize: 6, color: Cesium.Color.WHITE, outlineColor: Cesium.Color.BLACK, outlineWidth: 2 },
       label: {
         text: airport.code,
+        show: !!showLabel,
         font: '600 11px sans-serif',
         fillColor: Cesium.Color.WHITE,
         outlineColor: Cesium.Color.BLACK,
@@ -356,11 +345,11 @@ export function buildGlobeHtml({
       var focused = o.id === focusId;
       var toKey = o.id + '>' + o.route.destination.code + (focused ? '*' : '');
       wanted[toKey] = true;
-      airports[o.route.destination.code] = true;
+      airports[o.route.destination.code] = airports[o.route.destination.code] || focused;
       if (!routeEntities[toKey]) {
         routeLine(toKey, o.id, o.route.destination, true, COLORS.aircraft.withAlpha(focused ? 0.95 : 0.6), focused ? 3 : 1.5, true);
       }
-      airportMarker(o.route.destination);
+      airportMarker(o.route.destination, focused);
       if (focused) {
         var fromKey = o.route.origin.code + '>' + o.id;
         wanted[fromKey] = true;
@@ -368,7 +357,7 @@ export function buildGlobeHtml({
         if (!routeEntities[fromKey]) {
           routeLine(fromKey, o.id, o.route.origin, false, COLORS.aircraft.withAlpha(0.35), 2, false);
         }
-        airportMarker(o.route.origin);
+        airportMarker(o.route.origin, true);
       }
     }
     for (var key in routeEntities) {
@@ -378,9 +367,12 @@ export function buildGlobeHtml({
       }
     }
     for (var code in airportEntities) {
-      if (!airports[code]) {
+      if (!(code in airports)) {
         viewer.entities.remove(airportEntities[code]);
         delete airportEntities[code];
+      } else {
+        // Airport codes only for the selected plane: around a hub, all the codes would overlap.
+        airportEntities[code].label.show = airports[code];
       }
     }
   }
@@ -424,6 +416,7 @@ export function buildGlobeHtml({
     if (!center) return;
     viewer.camera.flyTo({
       destination: Cesium.Cartesian3.fromDegrees(center.longitude, center.latitude, height * 1000),
+      orientation: { heading: 0, pitch: -Cesium.Math.PI_OVER_TWO, roll: 0 },
       duration: hasFlown ? 1.2 : 0,
     });
     hasFlown = true;
@@ -438,10 +431,9 @@ export function buildGlobeHtml({
       else viewer.camera.zoomOut(height * (1 / factor - 1));
       scene.requestRender();
     },
-    /** Centre on the user (or the focused object) from a given altitude */
     view: function (heightKm) {
       if (!lastPayload) return;
-      flyTo({ user: lastPayload.user, objects: lastPayload.objects, focusId: lastPayload.focusId, cameraHeightKm: heightKm });
+      flyTo({ user: lastPayload.user, objects: lastPayload.objects, cameraHeightKm: heightKm });
       scene.requestRender();
     },
     update: function (payload) {
@@ -451,7 +443,9 @@ export function buildGlobeHtml({
         updateUser(payload.user);
         updateObjects(payload.objects || [], payload.focusId);
         updateTracks(payload.tracks || []);
-        if (!hasFlown || payload.focusId !== lastFocus || payload.recenter) flyTo(payload);
+        // The camera only moves on the first update (or an explicit recenter): selecting an object
+        // must never zoom out or move the view the user chose.
+        if (!hasFlown || payload.recenter) flyTo(payload);
         lastFocus = payload.focusId;
         viewer.scene.requestRender();
       } catch (e) {

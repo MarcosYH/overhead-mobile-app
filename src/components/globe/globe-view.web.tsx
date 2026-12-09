@@ -1,127 +1,38 @@
-import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useRef } from 'react';
 
-import { Colors } from '@/constants/theme';
+import { Colors } from '@/design-system';
 
-import { GLOBE_COLORS } from './globe-colors';
-import { GlobeControls } from './globe-controls';
-import { buildGlobeHtml, type MapStyle } from './globe-html';
-import { GlobeOverlay } from './globe-overlay';
-import type { GlobeMessage, GlobeViewProps } from './globe-types';
+import type { GlobeViewProps } from './globe-types';
+import { GLOBE_HTML, GlobeFrame, type GlobeTransport, useGlobe } from './use-globe';
 
-export type { GlobeHandle, GlobeObject, GlobeTrack } from './globe-types';
+const send: GlobeTransport<HTMLIFrameElement> = (frame, command, arg) =>
+  frame?.contentWindow?.postMessage({ source: 'overhead-app', command, args: [arg] }, '*');
 
-/**
- * Web version of the globe: react-native-webview does not exist in a browser,
- * so the same CesiumJS page runs in an <iframe> and talks through window.postMessage.
- */
-export function GlobeView({
-  user,
-  objects,
-  tracks = [],
-  focusId,
-  cameraHeightKm,
-  recenterKey = 0,
-  onSelect,
-  showZoomControls = true,
-  style,
-  ref,
-}: GlobeViewProps) {
+// react-native-webview does not exist in a browser: the page runs in an <iframe>.
+export function GlobeView(props: GlobeViewProps) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [ready, setReady] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
-  const lastRecenter = useRef(recenterKey);
-  const [mapStyle, setMapStyle] = useState<MapStyle>('map');
-  const onSelectRef = useRef(onSelect);
+  const globe = useGlobe(props, frame, send);
+  const { receive } = globe;
 
-  const html = useMemo(() => buildGlobeHtml({ background: Colors.background, colors: GLOBE_COLORS, mapStyle: 'map' }), []);
-
-  useEffect(() => {
-    onSelectRef.current = onSelect;
-  }, [onSelect]);
-
-  // Messages coming from our iframe only.
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== frame.current?.contentWindow) return;
-      const raw = event.data as { source?: string; data?: string } | null;
-      if (raw?.source !== 'overhead-globe' || typeof raw.data !== 'string') return;
-      try {
-        const message = JSON.parse(raw.data) as GlobeMessage;
-        if (message.type === 'ready') {
-          setReady(true);
-          setError(null);
-        } else if (message.type === 'select' && message.id) {
-          onSelectRef.current?.(message.id);
-        } else if (message.type === 'error') {
-          console.warn('[globe]', message.message);
-          setError((current) => current ?? message.message ?? 'Erreur du globe');
-        }
-      } catch {
-        // ignore malformed messages
-      }
+      const data = event.data as { source?: string; data?: unknown } | null;
+      if (event.source !== frame.current?.contentWindow || data?.source !== 'overhead-globe') return;
+      if (typeof data.data === 'string') receive(data.data);
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, []);
-
-  const run = (command: 'zoom' | 'view' | 'style', arg: number | string) =>
-    frame.current?.contentWindow?.postMessage({ source: 'overhead-app', command, args: [arg] }, '*');
-
-  // Applies the map style once the page is ready (and after a reload of the page).
-  useEffect(() => {
-    if (!ready) return;
-    frame.current?.contentWindow?.postMessage({ source: 'overhead-app', command: 'style', args: [mapStyle] }, '*');
-  }, [ready, mapStyle]);
-
-  useImperativeHandle(ref, () => ({
-    zoom: (factor) => run('zoom', factor),
-    view: (heightKm) => run('view', heightKm),
-  }));
-
-  useEffect(() => {
-    if (!ready) return;
-    const recenter = lastRecenter.current !== recenterKey;
-    lastRecenter.current = recenterKey;
-    frame.current?.contentWindow?.postMessage(
-      { source: 'overhead-app', payload: { user, objects, tracks, focusId, cameraHeightKm, recenter } },
-      '*',
-    );
-  }, [ready, user, objects, tracks, focusId, cameraHeightKm, recenterKey]);
+  }, [receive]);
 
   return (
-    <View style={[styles.container, style]}>
+    <GlobeFrame globe={globe} style={props.style}>
       <iframe
-        key={reloadKey}
+        key={globe.reloadKey}
         ref={frame}
         title="Globe 3D"
-        srcDoc={html}
+        srcDoc={GLOBE_HTML}
         style={{ border: 0, width: '100%', height: '100%', display: 'block', background: Colors.background }}
       />
-      {showZoomControls && ready && (
-        <GlobeControls
-          onZoom={(factor) => run('zoom', factor)}
-          mapStyle={mapStyle}
-          onToggleStyle={() => setMapStyle((s) => (s === 'map' ? 'satellite' : 'map'))}
-        />
-      )}
-      <GlobeOverlay
-        ready={ready}
-        error={error}
-        onRetry={() => {
-          setError(null);
-          setReady(false);
-          setReloadKey((k) => k + 1);
-        }}
-      />
-    </View>
+    </GlobeFrame>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    overflow: 'hidden',
-    backgroundColor: Colors.background,
-  },
-});
