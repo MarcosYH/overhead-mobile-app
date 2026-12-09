@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Bouton localiser">
+<path id="Vector" d="M27.7778 20C27.7778 24.2955 24.2955 27.7778 20 27.7778C15.7045 27.7778 12.2222 24.2955 12.2222 20C12.2222 15.7045 15.7045 12.2222 20 12.2222C24.2955 12.2222 27.7778 15.7045 27.7778 20Z" stroke-width="2" stroke="#FAF9F6"/>
+<path id="Vector_2" d="M20 23.3333C21.8409 23.3333 23.3333 21.8409 23.3333 20C23.3333 18.1591 21.8409 16.6667 20 16.6667C18.1591 16.6667 16.6667 18.1591 16.6667 20C16.6667 21.8409 18.1591 23.3333 20 23.3333Z" fill="#FAF9F6"/>
+<g id="Vector_3">
+<path d="M20 7.77778V12.2222ZM20 27.7778V32.2222ZM7.77778 20H12.2222ZM27.7778 20H32.2222Z" fill="#FAF9F6"/>
+<path d="M20 7.77778V12.2222M20 27.7778V32.2222M7.77778 20H12.2222M27.7778 20H32.2222" stroke-width="2" stroke-linecap="round" stroke="#FAF9F6"/>
+</g>
+</g>
+</svg>
