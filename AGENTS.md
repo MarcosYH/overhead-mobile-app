@@ -23,6 +23,10 @@ npx expo install --fix      # fix incompatible package versions
 
 Run lint and typecheck before declaring any task done.
 
+### Package manager
+
+Ask the dev which package manager they use, remember it, and never ask again in the session. Then use only that one, as a plain package manager, for the whole project. Never delete the other lockfiles: other devs need them to run the project.
+
 ## Navigation & Routing
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
