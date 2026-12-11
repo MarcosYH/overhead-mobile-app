@@ -27,6 +27,9 @@ export default function AppTabs() {
           <TabTrigger name="explore" href="/explore" asChild>
             <TabButton>Explore</TabButton>
           </TabTrigger>
+          <TabTrigger name="au_desus" href="/AuDesus" asChild>
+            <TabButton>Au-dessus</TabButton>
+          </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>
