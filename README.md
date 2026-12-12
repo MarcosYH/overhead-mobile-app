@@ -22,6 +22,11 @@ src/
   utils/        # Fonctions utilitaires
 ```
 
+## Documentation
+
+- [Règles de développement](docs/devGuidelines.md)
+- [Design system](docs/designSystem.md)
+
 ## Vérifications
 
 ```bash

@@ -1,5 +1,6 @@
 # dependencies
 node_modules/
+.pnpm-store/
 
 # Expo
 .expo/
@@ -14,14 +15,16 @@ expo-env.d.ts
 # Metro
 .metro-health-check*
 
-# debug
+# debug & logs
+*.log
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+pnpm-debug.log*
+.pnpm-debug.log*
 
-# macOS
-.DS_Store
-*.pem
+# testing
+coverage/
 
 # local env files
 .env*.local
@@ -29,11 +32,29 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# generated native folders
-.kotlin/
-*.orig.*
+# signing & secrets
+*.pem
 *.jks
 *.p8
 *.p12
 *.key
 *.mobileprovision
+
+# native build leftovers
+.kotlin/
+*.orig.*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+
+# Claude Code local settings
+.claude/
