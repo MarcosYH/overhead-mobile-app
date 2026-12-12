@@ -9,7 +9,7 @@ import {
   radiansToDegrees,
 } from 'satellite.js';
 
-import type { Satellite } from '@/services/celestrak';
+import type { Satellite } from '@/services/celestrak.service';
 
 export type ObserverLocation = {
   latitude: number;
