@@ -9,4 +9,5 @@ export const Colors = {
   textLighter: '#C8DAFE',
   accentGreen: '#7FB9C7',
   accentOrange: '#FF7266',
+  kindStation: '#F29A38',
 } as const;
