@@ -36,6 +36,7 @@ Une seule palette (pas de mode clair/sombre dans Figma). Chaque clé correspond 
 | `textLighter`      | Lighter Texts \| Light Blue              | `#C8DAFE` |
 | `accentGreen`      | Accentuation 1 \| Green Accent           | `#7FB9C7` |
 | `accentOrange`     | Accentuation important \| Orange Accent  | `#FF7266` |
+| `kindStation`      | Pastille type \| Station                 | `#F29A38` |
 
 `ThemeColor` est le type d'une clé de couleur (pour typer une prop).
 
@@ -106,6 +107,26 @@ Retombées :
 | `DMMono-Bold` / `DMMono-BoldItalic` | `500Medium` (et son italique) |
 
 Rester sur `useFonts` : avec le plugin de config `expo-font`, les noms viennent des fichiers et ces alias n'existent pas. Changer de méthode ne toucherait que `fontName` dans `typography.style.ts`.
+
+## Mise en page
+
+`layout.ts` : `Spacing`, `Radius`, `BorderWidths` (`thin` 1, `thick` 2.5), `IconSizes` (`small` 16, `medium` 20, `large` 30).
+
+## Composants de base
+
+| Composant       | Rôle                                                              |
+| --------------- | ----------------------------------------------------------------- |
+| `Typography`    | tout le texte                                                     |
+| `Icon`          | icônes SVG de `assets/icons/`, teintées avec une couleur du thème |
+| `Screen`        | fond de page et marge de la barre d'état                          |
+| `ScreenHeader`  | titre de page, sous-titre, action à droite                        |
+| `FilterButton`  | bouton « Filtres »                                                |
+| `ListRow`       | ligne de liste : pastille, titre, détail, chevron                 |
+| `KindDot`       | pastille de couleur par type d'objet                              |
+| `Button`        | bouton d'action                                                   |
+| `StatusMessage` | chargement, erreur ou écran vide, avec action optionnelle         |
+
+La barre d'onglets (`src/components/navBar/navBar.tsx`) utilise les onglets sans interface d'`expo-router/ui` : même rendu sur iOS et Android.
 
 ## Ajouter un token
 

@@ -14,9 +14,15 @@ Chaque composant = deux fichiers côte à côte, en camelCase :
 <componentName>.style.ts
 ```
 
+Dans `src/components/`, chaque composant a son dossier : `src/components/<componentName>/<componentName>.tsx`.
+
 - `<componentName>.style.ts` contient les styles et n'utilise que `src/designSystem` (voir [designSystem.md](designSystem.md)).
 - Les pages (`src/app/`) n'ont pas de fichier de style : elles assemblent des composants déjà stylés.
 - Un dossier vide est conservé avec un fichier `.gitkeep` vide.
+
+## Services
+
+`src/services/` ne contient que les appels aux API web, un fichier par API : `<apiName>.service.ts` (ex. `celestrak.service.ts`).
 
 ## Code
 
