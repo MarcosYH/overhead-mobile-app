@@ -10,7 +10,7 @@ npx expo start
 ```
 
 ## Structure
-
+yfhyf
 ```
 src/
   app/          # Écrans et layouts (Expo Router)
