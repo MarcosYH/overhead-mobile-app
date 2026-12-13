@@ -2,9 +2,16 @@ import type { OMMJsonObject } from 'satellite.js';
 
 export type Satellite = OMMJsonObject & { NORAD_CAT_ID: number };
 
+export const SATELLITE_GROUPS = [
+  { id: 'STATIONS', label: 'Stations spatiales' },
+  { id: 'WEATHER', label: 'Satellites météo' },
+  { id: 'GNSS', label: 'Navigation (GNSS)' },
+] as const;
+
+export type SatelliteGroup = (typeof SATELLITE_GROUPS)[number]['id'];
+
 const CACHE_DURATION = 2 * 60 * 60 * 1000;
-const STATIONS_URL =
-  'https://celestrak.org/NORAD/elements/gp.php?GROUP=STATIONS&FORMAT=JSON';
+const ELEMENTS_URL = 'https://celestrak.org/NORAD/elements/gp.php';
 const NUMERIC_FIELDS = [
   'MEAN_MOTION',
   'ECCENTRICITY',
@@ -18,36 +25,41 @@ const NUMERIC_FIELDS = [
   'MEAN_MOTION_DDOT',
 ] as const;
 
-let cache: { satellites: Satellite[]; savedAt: number } | undefined;
-let request: Promise<Satellite[]> | undefined;
+const cache = new Map<SatelliteGroup, { satellites: Satellite[]; savedAt: number }>();
+const requests = new Map<SatelliteGroup, Promise<Satellite[]>>();
 
-export function fetchSatellites(): Promise<Satellite[]> {
-  if (cache && Date.now() - cache.savedAt < CACHE_DURATION) {
-    return Promise.resolve(cache.satellites);
+export function fetchSatellites(group: SatelliteGroup = 'STATIONS'): Promise<Satellite[]> {
+  const cached = cache.get(group);
+  if (cached && Date.now() - cached.savedAt < CACHE_DURATION) {
+    return Promise.resolve(cached.satellites);
   }
-  if (request) {
-    return request;
+  const pendingRequest = requests.get(group);
+  if (pendingRequest) {
+    return pendingRequest;
   }
 
-  request = fetch(STATIONS_URL)
+  const request = fetch(`${ELEMENTS_URL}?GROUP=${group}&FORMAT=JSON`)
     .then(async (response) => {
       if (!response.ok) {
-        throw new Error(`CelesTrak a répondu avec le statut ${response.status}.`);
+        throw new Error(
+          `CelesTrak (${group}) a répondu avec le statut ${response.status}.`,
+        );
       }
 
       const data: unknown = await response.json();
       if (!Array.isArray(data) || data.length === 0) {
-        throw new Error('CelesTrak n’a renvoyé aucun satellite.');
+        throw new Error(`CelesTrak n’a renvoyé aucun satellite pour le groupe ${group}.`);
       }
 
       const satellites = data.map(parseSatellite);
-      cache = { satellites, savedAt: Date.now() };
+      cache.set(group, { satellites, savedAt: Date.now() });
       return satellites;
     })
     .finally(() => {
-      request = undefined;
+      requests.delete(group);
     });
 
+  requests.set(group, request);
   return request;
 }
 
