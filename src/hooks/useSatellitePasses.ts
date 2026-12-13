@@ -38,7 +38,7 @@ export function useSatellitePasses() {
           longitude: location.coords.longitude,
           altitudeMeters: location.coords.altitude,
         };
-        const nextPasses = satellites.map((satellite) => ({
+        const nextPasses = satellites.map((satellite: Satellite) => ({
           satellite,
           prediction: getPrediction(satellite, observer, calculatedAt),
         }));
