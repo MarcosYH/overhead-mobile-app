@@ -1,8 +1,13 @@
+import { router } from 'expo-router';
 import { FlatList } from 'react-native';
 
-import SatelliteCard from '@/components/SateliteCard';
 import { styles } from '@/components/satelliteList/satelliteList.style';
-import type { SatellitePass } from '@/hooks/useSatellitePasses';
+import type { SatellitePass } from '@/context/satellitePasses';
+import { KindDot } from '@/designSystem/components/kindDot';
+import { ListRow } from '@/designSystem/components/listRow';
+import { StatusMessage } from '@/designSystem/components/statusMessage';
+import { formatSummary } from '@/utils/satelliteFormat';
+import { kindInfo } from '@/utils/satelliteKinds';
 
 type SatelliteListProps = {
   passes: SatellitePass[];
@@ -15,11 +20,13 @@ export function SatelliteList({ passes, now }: SatelliteListProps) {
       data={passes}
       keyExtractor={({ satellite }) => String(satellite.NORAD_CAT_ID)}
       contentContainerStyle={styles.list}
+      ListEmptyComponent={<StatusMessage message="Aucun objet ne correspond à ces filtres." />}
       renderItem={({ item }) => (
-        <SatelliteCard
-          satellite={item.satellite}
-          prediction={item.prediction}
-          now={now}
+        <ListRow
+          title={item.satellite.OBJECT_NAME}
+          detail={formatSummary(item.prediction, now)}
+          leading={<KindDot color={kindInfo(item.kind).color} />}
+          onPress={() => router.push({ pathname: '/auDessus/[id]', params: { id: item.satellite.NORAD_CAT_ID } })}
         />
       )}
     />

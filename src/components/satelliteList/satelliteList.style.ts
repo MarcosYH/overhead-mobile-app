@@ -4,6 +4,7 @@ import { Spacing } from '@/designSystem/abstracts/layout';
 
 export const styles = StyleSheet.create({
   list: {
+    flexGrow: 1,
     gap: Spacing.small,
     paddingHorizontal: Spacing.large,
     paddingBottom: Spacing.large,
