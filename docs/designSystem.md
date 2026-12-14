@@ -37,6 +37,11 @@ Une seule palette (pas de mode clair/sombre dans Figma). Chaque clé correspond 
 | `accentGreen`      | Accentuation 1 \| Green Accent           | `#7FB9C7` |
 | `accentOrange`     | Accentuation important \| Orange Accent  | `#FF7266` |
 | `kindStation`      | Pastille type \| Station                 | `#F29A38` |
+| `kindSatellite`    | Légende \| Satellites                    | `#8972FF` |
+| `kindDebris`       | Légende \| Débris                        | `#FF7266` |
+| `textDark`         | Text primary (fiche détail)              | `#161412` |
+| `surfaceLight`     | Fond des cartes claires (80 %)           | `#FAF9F6CC` |
+| `overlay`          | Voile derrière une feuille du bas        | noir 60 % |
 
 `ThemeColor` est le type d'une clé de couleur (pour typer une prop).
 
@@ -119,7 +124,12 @@ Rester sur `useFonts` : avec le plugin de config `expo-font`, les noms viennent 
 | `Typography`    | tout le texte                                                     |
 | `Icon`          | icônes SVG de `assets/icons/`, teintées avec une couleur du thème |
 | `Screen`        | fond de page et marge de la barre d'état                          |
-| `ScreenHeader`  | titre de page, sous-titre, action à droite                        |
+| `ScreenHeader`  | titre de page, sous-titre, action à droite, bouton retour         |
+| `IconButton`    | icône cliquable (retour, fermer)                                  |
+| `Chip`          | option de filtre, simple ou multiple, avec pastille et compteur   |
+| `BottomSheet`   | feuille qui monte du bas, avec titre et bouton fermer             |
+| `InfoCard`      | carte claire « libellé / valeur » (style Fiche détail)            |
+| `DataColumns`   | deux colonnes de données en DM Mono                               |
 | `FilterButton`  | bouton « Filtres »                                                |
 | `ListRow`       | ligne de liste : pastille, titre, détail, chevron                 |
 | `KindDot`       | pastille de couleur par type d'objet                              |
