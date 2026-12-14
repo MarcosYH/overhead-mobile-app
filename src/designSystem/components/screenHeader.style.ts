@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: Spacing.medium,
+    gap: Spacing.large,
     paddingHorizontal: Spacing.xlarge,
     paddingTop: Spacing.small,
     paddingBottom: Spacing.large,
