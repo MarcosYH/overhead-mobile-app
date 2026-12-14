@@ -2,13 +2,7 @@ import type { OMMJsonObject } from 'satellite.js';
 
 export type Satellite = OMMJsonObject & { NORAD_CAT_ID: number };
 
-export const SATELLITE_GROUPS = [
-  { id: 'STATIONS', label: 'Stations spatiales' },
-  { id: 'WEATHER', label: 'Satellites météo' },
-  { id: 'GNSS', label: 'Navigation (GNSS)' },
-] as const;
-
-export type SatelliteGroup = (typeof SATELLITE_GROUPS)[number]['id'];
+export type SatelliteGroup = 'STATIONS' | 'VISUAL' | 'IRIDIUM-33-DEBRIS';
 
 const CACHE_DURATION = 2 * 60 * 60 * 1000;
 const ELEMENTS_URL = 'https://celestrak.org/NORAD/elements/gp.php';
@@ -28,7 +22,7 @@ const NUMERIC_FIELDS = [
 const cache = new Map<SatelliteGroup, { satellites: Satellite[]; savedAt: number }>();
 const requests = new Map<SatelliteGroup, Promise<Satellite[]>>();
 
-export function fetchSatellites(group: SatelliteGroup = 'STATIONS'): Promise<Satellite[]> {
+export function fetchSatellites(group: SatelliteGroup): Promise<Satellite[]> {
   const cached = cache.get(group);
   if (cached && Date.now() - cached.savedAt < CACHE_DURATION) {
     return Promise.resolve(cached.satellites);
