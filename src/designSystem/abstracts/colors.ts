@@ -9,4 +9,10 @@ export const Colors = {
   textLighter: '#C8DAFE',
   accentGreen: '#7FB9C7',
   accentOrange: '#FF7266',
+  kindStation: '#F29A38',
+  kindSatellite: '#8972FF',
+  kindDebris: '#FF7266',
+  textDark: '#161412',
+  surfaceLight: 'rgba(250, 249, 246, 0.8)',
+  overlay: 'rgba(0, 0, 0, 0.6)',
 } as const;

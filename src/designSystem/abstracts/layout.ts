@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+export type IconSize = keyof typeof IconSizes;
 
 export const Spacing = {
   tiny: 4,
@@ -17,6 +17,13 @@ export const Radius = {
   full: 999,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
+export const BorderWidths = {
+  thin: 1,
+  thick: 2.5,
+} as const;
 
-export const MaxContentWidth = 800;
+export const IconSizes = {
+  small: 16,
+  medium: 20,
+  large: 30,
+} as const;
