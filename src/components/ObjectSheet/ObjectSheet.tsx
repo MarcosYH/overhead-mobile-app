@@ -20,6 +20,12 @@ type DetailRow = {
   value: string;
 };
 
+const WholeNumber = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const OneDecimal = new Intl.NumberFormat('fr-FR', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
 export function ObjectSheet({ tracked, motion, onClose }: ObjectSheetProps) {
   const tabBarHeight = use(TabBarHeight);
   return (
@@ -53,13 +59,9 @@ export function ObjectSheet({ tracked, motion, onClose }: ObjectSheetProps) {
 function detailRows({ record }: TrackedObject, motion: ObjectMotion): DetailRow[] {
   return [
     { label: 'N° catalogue', value: String(record.NORAD_CAT_ID) },
-    { label: 'Altitude', value: `${groupDigits(motion.altitude)} km` },
-    { label: 'Vitesse', value: `${groupDigits(motion.speed)} km/h` },
-    { label: 'Inclinaison', value: `${Number(record.INCLINATION).toFixed(1)}°` },
+    { label: 'Altitude', value: `${WholeNumber.format(motion.altitude)} km` },
+    { label: 'Vitesse', value: `${WholeNumber.format(motion.speed)} km/h` },
+    { label: 'Inclinaison', value: `${OneDecimal.format(Number(record.INCLINATION))}°` },
     { label: 'Lancement', value: record.OBJECT_ID.slice(0, 4) },
   ];
-}
-
-function groupDigits(value: number) {
-  return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
