@@ -12,9 +12,10 @@ import { countdownParts, formatLaunchDate, isPreciseTime } from '@/utils/launchF
 type LaunchCardProps = {
   launch: Launch;
   now: number;
+  overline: string;
 };
 
-export function LaunchCard({ launch, now }: LaunchCardProps) {
+export function LaunchCard({ launch, now, overline }: LaunchCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -25,7 +26,7 @@ export function LaunchCard({ launch, now }: LaunchCardProps) {
       <View style={styles.shade}>
         <LaunchBadges launch={launch} />
         <Typography variant="overline" weight="bold" color="accentOrange">
-          {launch.net <= now ? 'Lancement en cours' : 'Prochain lancement'}
+          {launch.net <= now ? 'Lancement en cours' : overline}
         </Typography>
         <Typography variant="cardTitle" color="titleWhite" numberOfLines={1}>
           {`${launch.rocket} · ${launch.mission}`}
