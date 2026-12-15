@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import type { CheckboxProps } from '@/designSystem/components/Checkbox/Checkbox';
 import { styles } from '@/designSystem/components/Radio/Radio.style';
-import { Typography } from '@/designSystem/components/typography';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 export function Radio({ label, selected, onPress }: CheckboxProps) {
   return (
