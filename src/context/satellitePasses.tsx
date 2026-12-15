@@ -80,7 +80,9 @@ async function loadPasses(isActive: () => boolean) {
   }
 
   const [groups, location] = await Promise.all([
-    Promise.all(SATELLITE_KINDS.map(({ group }) => fetchSatellites(group))),
+    Promise.all(SATELLITE_KINDS.map(({ group }) => fetchSatellites(group))).catch(() => {
+      throw new Error('Impossible de charger les satellites.');
+    }),
     Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
   ]);
   const observer = {

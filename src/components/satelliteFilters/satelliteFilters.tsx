@@ -1,67 +1,35 @@
-import { View } from 'react-native';
-
-import { styles } from '@/components/satelliteFilters/satelliteFilters.style';
-import { BottomSheet } from '@/designSystem/components/bottomSheet';
-import { Button } from '@/designSystem/components/button';
-import { Chip } from '@/designSystem/components/chip';
-import { Typography } from '@/designSystem/components/typography';
-import { DEFAULT_FILTERS, SATELLITE_ZONES, type SatelliteFilters as Filters } from '@/utils/satelliteFilters';
-import { SATELLITE_KINDS, type SatelliteKind } from '@/utils/satelliteKinds';
+import type { SatellitePass } from '@/context/satellitePasses';
+import { FilterChips } from '@/designSystem/components/filterChips';
+import { FilterSection } from '@/designSystem/components/filterSection';
+import { FilterSheet } from '@/designSystem/components/filterSheet';
+import { kindChips, SATELLITE_ZONES, type SatelliteFilters as Filters } from '@/utils/satelliteFilters';
 
 type SatelliteFiltersProps = {
   visible: boolean;
+  passes: SatellitePass[];
   filters: Filters;
-  counts: Record<SatelliteKind, number>;
+  now: number;
   onChange: (filters: Filters) => void;
   onClose: () => void;
 };
 
-export function SatelliteFilters({ visible, filters, counts, onChange, onClose }: SatelliteFiltersProps) {
-  function toggleKind(kind: SatelliteKind) {
-    const kinds = filters.kinds.includes(kind)
-      ? filters.kinds.filter((selected) => selected !== kind)
-      : [...filters.kinds, kind];
-    onChange({ ...filters, kinds });
-  }
-
+export function SatelliteFilters({ visible, passes, filters, now, onChange, onClose }: SatelliteFiltersProps) {
   return (
-    <BottomSheet title="Filtres" visible={visible} onClose={onClose}>
-      <View style={styles.section}>
-        <Typography variant="overline" color="textLight">
-          Type
-        </Typography>
-        <View style={styles.chips}>
-          {SATELLITE_KINDS.map(({ kind, label, color }) => (
-            <Chip
-              key={kind}
-              label={label}
-              dotColor={color}
-              count={counts[kind]}
-              selected={filters.kinds.includes(kind)}
-              multiple
-              onPress={() => toggleKind(kind)}
-            />
-          ))}
-        </View>
-      </View>
-      <View style={styles.section}>
-        <Typography variant="overline" color="textLight">
-          Zone
-        </Typography>
-        <View style={styles.chips}>
-          {SATELLITE_ZONES.map(({ zone, label }) => (
-            <Chip
-              key={zone}
-              label={label}
-              selected={filters.zone === zone}
-              onPress={() => onChange({ ...filters, zone })}
-            />
-          ))}
-        </View>
-      </View>
-      <View style={styles.actions}>
-        <Button label="Réinitialiser" onPress={() => onChange(DEFAULT_FILTERS)} />
-      </View>
-    </BottomSheet>
+    <FilterSheet visible={visible} onClose={onClose}>
+      <FilterSection title="Objets">
+        <FilterChips
+          options={kindChips(passes, filters.zone, now)}
+          selected={[filters.kind]}
+          onPress={(kind) => onChange({ ...filters, kind })}
+        />
+      </FilterSection>
+      <FilterSection title="Zone">
+        <FilterChips
+          options={[...SATELLITE_ZONES]}
+          selected={[filters.zone]}
+          onPress={(zone) => onChange({ ...filters, zone })}
+        />
+      </FilterSection>
+    </FilterSheet>
   );
 }
