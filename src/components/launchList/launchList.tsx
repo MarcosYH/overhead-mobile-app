@@ -19,11 +19,11 @@ type LaunchListProps = {
   onRefresh: () => void;
 };
 
-const FEATURED_COUNT = 2;
+const FEATURED_LABELS = ['Prochain lancement', 'Juste après'];
 
 export function LaunchList({ launches, now, refreshing, onRefresh }: LaunchListProps) {
-  const featured = launches.slice(0, FEATURED_COUNT);
-  const upcoming = launches.slice(FEATURED_COUNT);
+  const featured = launches.slice(0, FEATURED_LABELS.length);
+  const upcoming = launches.slice(FEATURED_LABELS.length);
 
   return (
     <FlatList
@@ -33,8 +33,8 @@ export function LaunchList({ launches, now, refreshing, onRefresh }: LaunchListP
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.accentOrange} />}
       ListHeaderComponent={
         <View style={styles.header}>
-          {featured.map((launch) => (
-            <LaunchCard key={launch.id} launch={launch} now={now} />
+          {featured.map((launch, index) => (
+            <LaunchCard key={launch.id} launch={launch} now={now} overline={FEATURED_LABELS[index]} />
           ))}
           {upcoming.length > 0 && (
             <Typography variant="overline" weight="bold" color="textLight" style={styles.section}>
