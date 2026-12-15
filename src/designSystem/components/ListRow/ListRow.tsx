@@ -1,7 +1,9 @@
+import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Icon } from '@/designSystem/components/Icon/Icon';
+import { Colors } from '@/designSystem/abstracts/colors';
+import { IconFiles, iconFrame } from '@/designSystem/base/icons';
 import { styles } from '@/designSystem/components/ListRow/ListRow.style';
 import { Typography } from '@/designSystem/components/Typography/Typography';
 
@@ -35,7 +37,7 @@ export function ListRow({ title, detail, leading, trailing, detailVariant = 'dat
           {detail}
         </Typography>
       </View>
-      {trailing ?? <Icon name="chevron" size="small" color="textLight" />}
+      {trailing ?? <Image source={IconFiles.chevron} tintColor={Colors.textLight} style={iconFrame('small')} />}
     </Pressable>
   );
 }

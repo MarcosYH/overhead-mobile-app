@@ -54,15 +54,13 @@ Texte uniquement via `Typography` (`variant`, `weight?`, `italic?`, `underline?`
 | --- | --- | --- |
 | `Typography` | tout texte | voir plus haut |
 | `RoundButton` | pilule blanche avec icône système (`expo-symbols`) | `symbol`, `label`, `onPress` |
-| `IconButton` | icône SVG cliquable sans fond | `icon`, `label`, `size`, `onPress`, `hitSlop?` |
+| `IconButton` | icône SVG cliquable sans fond (retour, fermer, localiser…) | `icon`, `label`, `onPress`, `size?`, `color?`, `flipped?` |
 | `LegendItem` | ligne de légende : nom, compteur, pastille | `label`, `count`, `tone` |
 | `Dropdown` | bouton + panneau sous le bouton (dans une modale transparente), un tap sur le bouton ouvre, un tap à côté ferme | `label`, `icon`, `children` |
 | `Checkbox` | case à cocher avec libellé (rôle `checkbox`) | `label`, `selected`, `onPress` |
 | `Radio` | bouton radio avec libellé (rôle `radio`) ; groupe dans une `View` `radiogroup` | `label`, `selected`, `onPress` |
 | `Screen` | fond et marges d'une page | `children` |
 | `ScreenHeader` | titre de page, sous-titre, action, retour | `title`, `subtitle?`, `action?`, `onBack?` |
-| `HeaderButton` | icône cliquable du `ScreenHeader` (retour) | `icon`, `label`, `onPress`, `size?`, `color?`, `flipped?` |
-| `Icon` | icône SVG recolorée | `name`, `size?`, `color?`, `flipped?` |
 | `Button` | bouton texte | `label`, `onPress`, `primary?` |
 | `Badge` | pastille avec point et bordure colorés | `label`, `color` |
 | `KindDot` | point coloré d'un type d'objet | `color` |
@@ -81,10 +79,10 @@ Un bouton sans texte visible prend un `label` (lecteur d'écran).
 
 ## Icônes
 
-SVG Figma dans `assets/icons/` (jamais modifiés), affichés avec `Image` d'`expo-image` (`tintColor` pour recolorer) ; icônes système via `expo-symbols`. Préchargées dans `_layout.tsx`.
+SVG Figma dans `assets/icons/`, cadrés sur un carré pour avoir la même taille visuelle, affichés avec `Image` d'`expo-image` (`tintColor` pour recolorer, `iconFrame` pour la taille) ou via `IconButton` quand ils sont cliquables ; icônes système via `expo-symbols`.
 
 1. Déposer le SVG dans `assets/icons/` (nom camelCase).
-2. L'importer dans `base/icons.ts` et l'ajouter à `IconFiles`.
+2. L'ajouter à `IconFiles` dans `base/icons.ts`.
 3. L'utiliser par son nom : `<IconButton icon="share" … />`.
 
 ## Règles

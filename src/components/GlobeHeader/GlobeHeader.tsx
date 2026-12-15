@@ -17,7 +17,7 @@ export function GlobeHeader({ counts, filters }: GlobeHeaderProps) {
   const { kinds, scope, toggleKind, selectScope } = filters;
   return (
     <View style={styles.header}>
-      <Dropdown label="Filtres" icon="filter">
+      <Dropdown label="Filtres" icon="filters">
         <Checkbox label="Avions" selected={kinds.plane} onPress={() => toggleKind('plane')} />
         <Checkbox
           label="Satellites"

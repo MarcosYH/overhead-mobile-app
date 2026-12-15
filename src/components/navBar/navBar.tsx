@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { usePathname } from 'expo-router';
 import { TabList, TabSlot, Tabs, TabTrigger, type TabListProps, type TabTriggerSlotProps } from 'expo-router/ui';
 import { Pressable, View } from 'react-native';
@@ -5,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { styles } from '@/components/navBar/navBar.style';
 import { TabBarSize } from '@/designSystem/abstracts/layout';
-import { Icon, type IconName } from '@/designSystem/components/Icon/Icon';
+import { Colors } from '@/designSystem/abstracts/colors';
+import { IconFiles, iconFrame, type IconName } from '@/designSystem/base/icons';
 import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & { icon: IconName; label: string };
@@ -60,7 +62,7 @@ function TabButton({ icon, label, isFocused, ...props }: TabButtonProps) {
       accessibilityRole="tab"
       accessibilityState={{ selected: isFocused }}
       style={[styles.tab, isFocused && styles.tabFocused]}>
-      <Icon name={icon} size="large" color={color} />
+      <Image source={IconFiles[icon]} tintColor={Colors[color]} style={iconFrame('large')} />
       <Typography variant="caption" color={color} numberOfLines={1}>
         {label}
       </Typography>

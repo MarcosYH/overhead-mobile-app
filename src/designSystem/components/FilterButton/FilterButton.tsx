@@ -1,7 +1,9 @@
+import { Image } from 'expo-image';
 import { Pressable } from 'react-native';
 
 import { styles } from '@/designSystem/components/FilterButton/FilterButton.style';
-import { Icon } from '@/designSystem/components/Icon/Icon';
+import { Colors } from '@/designSystem/abstracts/colors';
+import { IconFiles, iconFrame } from '@/designSystem/base/icons';
 import { Typography } from '@/designSystem/components/Typography/Typography';
 
 export function FilterButton({ onPress }: { onPress?: () => void }) {
@@ -13,7 +15,7 @@ export function FilterButton({ onPress }: { onPress?: () => void }) {
       <Typography variant="sectionTitle" color="titleWhite">
         Filtres
       </Typography>
-      <Icon name="filters" />
+      <Image source={IconFiles.filters} tintColor={Colors.titleWhite} style={iconFrame()} />
     </Pressable>
   );
 }

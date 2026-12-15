@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { HeaderButton } from '@/designSystem/components/HeaderButton/HeaderButton';
+import { IconButton } from '@/designSystem/components/IconButton/IconButton';
 import { styles } from '@/designSystem/components/ScreenHeader/ScreenHeader.style';
 import { Typography } from '@/designSystem/components/Typography/Typography';
 
@@ -15,7 +15,7 @@ type ScreenHeaderProps = {
 export function ScreenHeader({ title, subtitle, action, onBack }: ScreenHeaderProps) {
   return (
     <View style={styles.header}>
-      {onBack && <HeaderButton icon="back" label="Retour" size="large" color="textLight" flipped onPress={onBack} />}
+      {onBack && <IconButton icon="back" label="Retour" size="large" color="textLight" flipped onPress={onBack} />}
       <View style={styles.titles}>
         <Typography variant="screenTitle" color="titleWhite" accessibilityRole="header" numberOfLines={onBack ? 1 : undefined}>
           {title}

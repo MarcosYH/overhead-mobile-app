@@ -1,7 +1,18 @@
-import type { ImageStyle } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { IconSizes, type IconSize } from '@/designSystem/abstracts/layout';
+import { Spacing } from '@/designSystem/abstracts/layout';
 
-export function iconFrame(size: IconSize): ImageStyle {
-  return { width: IconSizes[size], height: IconSizes[size] };
-}
+export const styles = StyleSheet.create({
+  hitSlop: {
+    top: Spacing.medium,
+    bottom: Spacing.medium,
+    left: Spacing.medium,
+    right: Spacing.medium,
+  },
+  pressed: {
+    opacity: 0.6,
+  },
+  flipped: {
+    transform: [{ scaleX: -1 }],
+  },
+});

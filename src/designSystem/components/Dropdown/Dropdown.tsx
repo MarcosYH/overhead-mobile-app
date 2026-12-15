@@ -3,8 +3,9 @@ import { useRef, useState, type ComponentRef, type PropsWithChildren } from 'rea
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/designSystem/abstracts/layout';
-import { IconFiles, type IconName } from '@/designSystem/base/icons';
 import { styles } from '@/designSystem/components/Dropdown/Dropdown.style';
+import { Colors } from '@/designSystem/abstracts/colors';
+import { IconFiles, iconFrame, type IconName } from '@/designSystem/base/icons';
 import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type DropdownProps = PropsWithChildren<{
@@ -34,7 +35,7 @@ export function Dropdown({ label, icon, children }: DropdownProps) {
         <Typography variant="sectionTitle" color="titleWhite">
           {label}
         </Typography>
-        <Image source={IconFiles[icon]} style={styles.icon} />
+        <Image source={IconFiles[icon]} tintColor={Colors.titleWhite} style={iconFrame('small')} />
       </Pressable>
       <Modal
         transparent

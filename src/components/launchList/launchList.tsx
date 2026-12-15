@@ -5,7 +5,7 @@ import { FlatList, RefreshControl, View } from 'react-native';
 import { LaunchCard } from '@/components/launchCard/launchCard';
 import { styles } from '@/components/launchList/launchList.style';
 import { Colors } from '@/designSystem/abstracts/colors';
-import { Icon } from '@/designSystem/components/Icon/Icon';
+import { IconFiles, iconFrame } from '@/designSystem/base/icons';
 import { ListRow } from '@/designSystem/components/ListRow/ListRow';
 import { StatusMessage } from '@/designSystem/components/StatusMessage/StatusMessage';
 import { Typography } from '@/designSystem/components/Typography/Typography';
@@ -60,7 +60,7 @@ export function LaunchList({ launches, now, refreshing, onRefresh }: LaunchListP
             item.thumbnail ? (
               <Image source={item.thumbnail} contentFit="cover" transition={200} style={styles.thumbnail} />
             ) : (
-              <Icon name="launch" size="xlarge" color="accentOrange" />
+              <Image source={IconFiles.launch} tintColor={Colors.accentOrange} style={iconFrame('xlarge')} />
             )
           }
           onPress={() => router.push({ pathname: '/lancements/[id]', params: { id: item.id } })}
