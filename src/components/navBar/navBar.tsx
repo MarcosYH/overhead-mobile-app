@@ -14,7 +14,7 @@ export function TabNavigator() {
       <TabSlot style={styles.slot} />
       <TabList asChild>
         <TabBar>
-          <TabTrigger name="globe" href="/globe" asChild>
+          <TabTrigger name="globe" href="/" asChild>
             <TabButton icon="globe" label="Globe" />
           </TabTrigger>
           <TabTrigger name="auDessus" href="/auDessus" asChild>
