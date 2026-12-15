@@ -3,8 +3,8 @@ import { View } from 'react-native';
 
 import { styles } from '@/components/profileHeader/profileHeader.style';
 import { Typography } from '@/designSystem/components/typography';
-import type { CurrentPlace } from '@/hooks/useCurrentPlace';
-import { formatDegrees, formatNumber } from '@/utils/satelliteFormat';
+import type { CurrentPlace } from '@/types/place';
+import { formatCoordinates, formatNumber } from '@/utils/satelliteFormat';
 
 type ProfileHeaderProps = {
   place: CurrentPlace | null;
@@ -32,11 +32,9 @@ function placeLines(place: CurrentPlace | null, error: string | null) {
   if (error) return [error];
   if (!place) return ['Localisation…'];
 
-  const latitude = `${formatDegrees(Math.abs(place.latitude), 2)} ${place.latitude >= 0 ? 'N' : 'S'}`;
-  const longitude = `${formatDegrees(Math.abs(place.longitude), 2)} ${place.longitude >= 0 ? 'E' : 'O'}`;
   return [
     place.name ?? 'Lieu inconnu',
-    `${latitude} · ${longitude}`,
+    formatCoordinates(place.latitude, place.longitude),
     place.altitude === null ? 'Altitude inconnue' : `Altitude ${formatNumber(place.altitude)} m`,
   ];
 }

@@ -1,3 +1,5 @@
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import { FlatList, RefreshControl, View } from 'react-native';
 
 import { LaunchCard } from '@/components/launchCard/launchCard';
@@ -7,7 +9,7 @@ import { Icon } from '@/designSystem/components/icon';
 import { ListRow } from '@/designSystem/components/listRow';
 import { StatusMessage } from '@/designSystem/components/statusMessage';
 import { Typography } from '@/designSystem/components/typography';
-import type { Launch } from '@/services/launchLibrary.service';
+import type { Launch } from '@/types/launch';
 import { formatLaunchDelay } from '@/utils/launchFormat';
 
 type LaunchListProps = {
@@ -54,7 +56,14 @@ export function LaunchList({ launches, now, refreshing, onRefresh }: LaunchListP
           title={item.rocket}
           detail={`${item.provider} · ${item.location}`}
           detailVariant="text"
-          leading={<Icon name="launch" size="xlarge" color="accentOrange" />}
+          leading={
+            item.thumbnail ? (
+              <Image source={item.thumbnail} contentFit="cover" transition={200} style={styles.thumbnail} />
+            ) : (
+              <Icon name="launch" size="xlarge" color="accentOrange" />
+            )
+          }
+          onPress={() => router.push({ pathname: '/lancements/[id]', params: { id: item.id } })}
           trailing={
             <Typography variant="label" weight="bold" color="accentOrange">
               {formatLaunchDelay(item.net, now)}
