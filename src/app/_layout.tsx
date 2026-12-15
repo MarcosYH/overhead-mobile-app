@@ -1,22 +1,48 @@
+import { useAssets } from 'expo-asset';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { TabBar } from '@/components/TabBar/TabBar';
+import { TabBarItem } from '@/components/TabBarItem/TabBarItem';
+import { Colors } from '@/designSystem/abstracts/colors';
 import { FontFiles } from '@/designSystem/base/fonts';
+import { IconFiles } from '@/designSystem/base/icons';
 
 SplashScreen.preventAutoHideAsync();
+SystemUI.setBackgroundColorAsync(Colors.backgroundDarker);
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded, error] = useFonts(FontFiles);
-  if (!loaded && !error) return null;
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(FontFiles);
+  const [iconAssets, iconError] = useAssets(Object.values(IconFiles));
+  const fontsReady = fontsLoaded || fontError !== null;
+  const iconsReady = iconAssets !== undefined || iconError !== undefined;
+  const ready = fontsReady && iconsReady;
+  useEffect(() => {
+    if (ready) SplashScreen.hide();
+  }, [ready]);
+  if (!ready) return null;
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Tabs>
+      <TabSlot />
+      <TabList asChild>
+        <TabBar>
+          <TabTrigger name="globe" href="/" asChild>
+            <TabBarItem label="Globe" icon="tabGlobe" />
+          </TabTrigger>
+          <TabTrigger name="overhead" href="/overhead" asChild>
+            <TabBarItem label="Au-dessus" icon="tabOverhead" />
+          </TabTrigger>
+          <TabTrigger name="launches" href="/launches" asChild>
+            <TabBarItem label="Lancements" icon="tabLaunches" />
+          </TabTrigger>
+          <TabTrigger name="profile" href="/profile" asChild>
+            <TabBarItem label="Profil" icon="tabProfile" iconFrame="profile" />
+          </TabTrigger>
+        </TabBar>
+      </TabList>
+    </Tabs>
   );
 }
