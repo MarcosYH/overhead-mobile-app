@@ -42,6 +42,7 @@ Une seule palette (pas de mode clair/sombre dans Figma). Chaque clé correspond 
 | `textDark`         | Text primary (fiche détail)              | `#161412` |
 | `surfaceLight`     | Fond des cartes claires (80 %)           | `#FAF9F6CC` |
 | `overlay`          | Voile derrière une feuille du bas        | noir 60 % |
+| `imageShade`       | Voile sur une photo pour lire le texte   | `#171C30` 72 % |
 | `surfaceSecond`    | Case compte à rebours (30 %)             | `#3D53844D` |
 | `surfaceRaised`    | Fond du panneau de filtres               | `#232A45` |
 | `border`           | Bordure des filtres, poignée du panneau  | `#C8DAFE2E` |
@@ -118,7 +119,7 @@ Rester sur `useFonts` : avec le plugin de config `expo-font`, les noms viennent 
 
 ## Mise en page
 
-`layout.ts` : `Spacing`, `Radius`, `BorderWidths` (`thin` 1, `thick` 2.5), `IconSizes` (`small` 16, `medium` 20, `large` 30, `xlarge` 32), `AvatarSize` (110), `ProfileLogoSize` (88 × 60), `HandleSize` (40 × 4).
+`layout.ts` : `Spacing`, `Radius`, `BorderWidths` (`thin` 1, `thick` 2.5), `IconSizes` (`small` 16, `medium` 20, `large` 30, `xlarge` 32), `AvatarSize` (110), `ProfileLogoSize` (88 × 60), `HandleSize` (40 × 4), `ImageSizes` (`thumbnail` 48, `hero` 220, `map` 180).
 
 ## Composants de base
 
@@ -133,6 +134,7 @@ Rester sur `useFonts` : avec le plugin de config `expo-font`, les noms viennent 
 | `FilterSheet`  | panneau « Filtres » qui monte du bas, bouton « Terminé »          |
 | `FilterSection` | titre d'un groupe de filtres dans le `FilterSheet`              |
 | `ValueTile`     | case valeur + libellé (compte à rebours)                          |
+| `Badge`         | pastille colorée avec point (statut, « En direct »)               |
 | `TextSection`   | titre de section + texte, contenu optionnel en dessous (Profil)   |
 | `InfoCard`      | carte claire « libellé / valeur » (style Fiche détail)            |
 | `DataColumns`   | deux colonnes de données en DM Mono                               |

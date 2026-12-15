@@ -24,6 +24,12 @@ Dans `src/components/`, chaque composant a son dossier : `src/components/<compon
 
 `src/services/` ne contient que les appels aux API web, un fichier par API : `<apiName>.service.ts` (ex. `celestrak.service.ts`).
 
+Un service ne contient que sa fonction d'appel (requête, cache, erreurs HTTP). La lecture et la validation des réponses vont dans `src/utils/` (ex. `launchParser.ts`, `satelliteParser.ts`).
+
+## Types
+
+Les types de données partagés (`type` et `interface`) vivent dans `src/types/`, un fichier par domaine : `launch.ts`, `satellite.ts`, `place.ts`. Restent sur place : les props d'un composant, les types internes à un fichier, et les types du design system liés à leurs tokens (`ThemeColor`, `IconName`…).
+
 ## Code
 
 - Noms de 4 lettres minimum, noms de fichiers en camelCase.
