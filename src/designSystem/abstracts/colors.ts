@@ -14,5 +14,8 @@ export const Colors = {
   kindDebris: '#FF7266',
   textDark: '#161412',
   surfaceLight: 'rgba(250, 249, 246, 0.8)',
+  surfaceSecond: 'rgba(61, 83, 132, 0.3)',
+  surfaceRaised: '#232A45',
+  border: 'rgba(200, 218, 254, 0.18)',
   overlay: 'rgba(0, 0, 0, 0.6)',
 } as const;
