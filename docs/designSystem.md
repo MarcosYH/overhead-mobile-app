@@ -59,6 +59,23 @@ Texte uniquement via `Typography` (`variant`, `weight?`, `italic?`, `underline?`
 | `Dropdown` | bouton + panneau sous le bouton (dans une modale transparente), un tap sur le bouton ouvre, un tap à côté ferme | `label`, `icon`, `children` |
 | `Checkbox` | case à cocher avec libellé (rôle `checkbox`) | `label`, `selected`, `onPress` |
 | `Radio` | bouton radio avec libellé (rôle `radio`) ; groupe dans une `View` `radiogroup` | `label`, `selected`, `onPress` |
+| `Screen` | fond et marges d'une page | `children` |
+| `ScreenHeader` | titre de page, sous-titre, action, retour | `title`, `subtitle?`, `action?`, `onBack?` |
+| `HeaderButton` | icône cliquable du `ScreenHeader` (retour) | `icon`, `label`, `onPress`, `size?`, `color?`, `flipped?` |
+| `Icon` | icône SVG recolorée | `name`, `size?`, `color?`, `flipped?` |
+| `Button` | bouton texte | `label`, `onPress`, `primary?` |
+| `Badge` | pastille avec point et bordure colorés | `label`, `color` |
+| `KindDot` | point coloré d'un type d'objet | `color` |
+| `ListRow` | ligne de liste cliquable | `title`, `detail`, `leading?`, `trailing?`, `detailVariant?`, `onPress?` |
+| `InfoCard` | carte titre + lignes libellé/valeur | `title`, `rows` |
+| `ValueTile` | valeur + libellé (compte à rebours) | `value`, `label` |
+| `DataColumns` | deux colonnes de données | `left`, `right` |
+| `TextSection` | titre + paragraphe | `title`, `text`, `children?` |
+| `StatusMessage` | chargement, erreur ou liste vide | `message`, `loading?`, `action?` |
+| `FilterButton` | bouton « Filtres » | `onPress?` |
+| `FilterSheet` | panneau de filtres en bas d'écran | `visible`, `onClose`, `children` |
+| `FilterSection` | titre + contenu d'un filtre | `title`, `children` |
+| `FilterChips` | puces de choix | `options`, `selected`, `onPress` |
 
 Un bouton sans texte visible prend un `label` (lecteur d'écran).
 
