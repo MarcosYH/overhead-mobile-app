@@ -4,10 +4,10 @@ import { ScrollView, View } from 'react-native';
 
 import { LaunchBadges } from '@/components/launchBadges/launchBadges';
 import { styles } from '@/components/launchDetail/launchDetail.style';
-import { Button } from '@/designSystem/components/button';
-import { InfoCard, type InfoRow } from '@/designSystem/components/infoCard';
-import { Typography } from '@/designSystem/components/typography';
-import { ValueTile } from '@/designSystem/components/valueTile';
+import { Button } from '@/designSystem/components/Button/Button';
+import { InfoCard, type InfoRow } from '@/designSystem/components/InfoCard/InfoCard';
+import { Typography } from '@/designSystem/components/Typography/Typography';
+import { ValueTile } from '@/designSystem/components/ValueTile/ValueTile';
 import { useClock } from '@/hooks/useClock';
 import type { Launch } from '@/types/launch';
 import {

@@ -1,6 +1,6 @@
-import { FilterChips } from '@/designSystem/components/filterChips';
-import { FilterSection } from '@/designSystem/components/filterSection';
-import { FilterSheet } from '@/designSystem/components/filterSheet';
+import { FilterChips } from '@/designSystem/components/FilterChips/FilterChips';
+import { FilterSection } from '@/designSystem/components/FilterSection/FilterSection';
+import { FilterSheet } from '@/designSystem/components/FilterSheet/FilterSheet';
 import type { Launch, LaunchFilters as Filters } from '@/types/launch';
 import { LAUNCH_PERIODS, providerChips } from '@/utils/launchFilters';
 
