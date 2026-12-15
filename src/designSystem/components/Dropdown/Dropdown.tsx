@@ -1,11 +1,11 @@
 import { Image } from 'expo-image';
-import { useRef, useState, type PropsWithChildren } from 'react';
+import { useRef, useState, type ComponentRef, type PropsWithChildren } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/designSystem/abstracts/layout';
 import { IconFiles, type IconName } from '@/designSystem/base/icons';
 import { styles } from '@/designSystem/components/Dropdown/Dropdown.style';
-import { Typography } from '@/designSystem/components/Typography/Typography';
+import { Typography } from '@/designSystem/components/typography';
 
 type DropdownProps = PropsWithChildren<{
   label: string;
@@ -15,7 +15,7 @@ type DropdownProps = PropsWithChildren<{
 type PanelSpot = { top: number; left: number };
 
 export function Dropdown({ label, icon, children }: DropdownProps) {
-  const trigger = useRef<View>(null);
+  const trigger = useRef<ComponentRef<typeof View>>(null);
   const [spot, setSpot] = useState<PanelSpot | null>(null);
   const openPanel = () =>
     trigger.current?.measureInWindow((left, top, width, height) =>

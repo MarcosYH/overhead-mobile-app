@@ -17,15 +17,17 @@ export const Radius = {
   full: 999,
 } as const;
 
-export const IconSizes = {
-  small: 20,
-  medium: 30,
-  large: 40,
-} as const;
-
 export const BorderWidths = {
   thin: 1,
   regular: 2,
+  thick: 2.5,
+} as const;
+
+export const IconSizes = {
+  small: 16,
+  medium: 20,
+  large: 30,
+  xlarge: 32,
 } as const;
 
 export const Layers = {
@@ -34,3 +36,11 @@ export const Layers = {
   overlay: { zIndex: 2, elevation: 2 },
   floating: { zIndex: 3, elevation: 3 },
 } as const;
+
+export const AvatarSize = 110;
+
+export const ProfileLogoSize = { width: 88, height: 60 } as const;
+
+export const HandleSize = { width: 40, height: 4 } as const;
+
+export const ImageSizes = { thumbnail: 48, hero: 220, map: 180 } as const;

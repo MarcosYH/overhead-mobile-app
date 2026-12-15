@@ -1,0 +1,35 @@
+import { FilterChips } from '@/designSystem/components/filterChips';
+import { FilterSection } from '@/designSystem/components/filterSection';
+import { FilterSheet } from '@/designSystem/components/filterSheet';
+import type { SatelliteFilters as Filters, SatellitePass } from '@/types/satellite';
+import { kindChips, SATELLITE_ZONES } from '@/utils/satelliteFilters';
+
+type SatelliteFiltersProps = {
+  visible: boolean;
+  passes: SatellitePass[];
+  filters: Filters;
+  now: number;
+  onChange: (filters: Filters) => void;
+  onClose: () => void;
+};
+
+export function SatelliteFilters({ visible, passes, filters, now, onChange, onClose }: SatelliteFiltersProps) {
+  return (
+    <FilterSheet visible={visible} onClose={onClose}>
+      <FilterSection title="Objets">
+        <FilterChips
+          options={kindChips(passes, filters.zone, now)}
+          selected={[filters.kind]}
+          onPress={(kind) => onChange({ ...filters, kind })}
+        />
+      </FilterSection>
+      <FilterSection title="Zone">
+        <FilterChips
+          options={[...SATELLITE_ZONES]}
+          selected={[filters.zone]}
+          onPress={(zone) => onChange({ ...filters, zone })}
+        />
+      </FilterSection>
+    </FilterSheet>
+  );
+}

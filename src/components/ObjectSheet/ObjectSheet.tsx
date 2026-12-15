@@ -6,7 +6,7 @@ import { TabBarHeight } from '@/components/TabBar/TabBar';
 import { KindTones, type TrackedObject } from '@/data/trackedObject';
 import { Spacing } from '@/designSystem/abstracts/layout';
 import { IconButton } from '@/designSystem/components/IconButton/IconButton';
-import { Typography } from '@/designSystem/components/Typography/Typography';
+import { Typography } from '@/designSystem/components/typography';
 import type { ObjectMotion } from '@/orbit/orbitCalculator';
 
 type ObjectSheetProps = {
