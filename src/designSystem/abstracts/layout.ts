@@ -26,4 +26,11 @@ export const IconSizes = {
   small: 16,
   medium: 20,
   large: 30,
+  xlarge: 32,
 } as const;
+
+export const AvatarSize = 110;
+
+export const ProfileLogoSize = { width: 88, height: 60 } as const;
+
+export const HandleSize = { width: 40, height: 4 } as const;
