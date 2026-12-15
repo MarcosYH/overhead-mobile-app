@@ -8,6 +8,7 @@
     "@expo-google-fonts/roboto": "^0.4.3",
     "@expo-google-fonts/space-grotesk": "^0.4.1",
     "@expo/ui": "~57.0.22",
+    "cesium": "^1.148.1",
     "expo": "~57.0.27",
     "expo-asset": "~57.0.22",
     "expo-constants": "~57.0.21",
@@ -43,7 +44,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "postinstall": "node scripts/copyCesium.js"
   },
   "private": true
 }
