@@ -10,7 +10,7 @@ import { useTrackedObjects } from '@/hooks/useTrackedObjects';
 import { useUserPosition } from '@/hooks/useUserPosition';
 
 export default function GlobePage() {
-  const { counts } = useTrackedObjects();
+  const { objects, counts } = useTrackedObjects();
   const filters = useObjectFilters();
   const globeCamera = useRef<GlobeCamera>(null);
   const findPosition = useUserPosition();
@@ -21,7 +21,7 @@ export default function GlobePage() {
   return (
     // Single full-screen child: Android screen container clips its direct children; root carries the top safe area.
     <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-      <Globe3D ref={globeCamera} dom={globeHost} />
+      <Globe3D ref={globeCamera} objects={objects} dom={globeHost} />
       <GlobeHeader counts={counts} filters={filters} />
       <MapControls
         onLocate={focusUser}
