@@ -1,18 +1,11 @@
 import type { ChipOption } from '@/designSystem/components/filterChips';
-import type { Launch } from '@/services/launchLibrary.service';
-
-export type LaunchPeriod = (typeof LAUNCH_PERIODS)[number]['value'];
-
-export type LaunchFilters = {
-  provider: string;
-  period: LaunchPeriod;
-};
+import type { Launch, LaunchFilters, LaunchPeriod } from '@/types/launch';
 
 export const LAUNCH_PERIODS = [
   { value: 'week', label: '7 jours' },
   { value: 'month', label: '30 jours' },
   { value: 'all', label: 'Tout' },
-] as const;
+] as const satisfies readonly { value: LaunchPeriod; label: string }[];
 
 export const DEFAULT_LAUNCH_FILTERS: LaunchFilters = { provider: 'all', period: 'all' };
 
