@@ -9,14 +9,17 @@ type ListRowProps = {
   title: string;
   detail: string;
   leading?: ReactNode;
+  trailing?: ReactNode;
+  detailVariant?: 'data' | 'text';
   onPress?: () => void;
 };
 
-export function ListRow({ title, detail, leading, onPress }: ListRowProps) {
+export function ListRow({ title, detail, leading, trailing, detailVariant = 'data', onPress }: ListRowProps) {
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${title}, ${detail}`}
+      disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       {leading}
@@ -24,11 +27,15 @@ export function ListRow({ title, detail, leading, onPress }: ListRowProps) {
         <Typography variant="label" weight="bold" color="titleWhite" numberOfLines={1}>
           {title}
         </Typography>
-        <Typography variant="dataSmall" color="textLight" numberOfLines={1}>
+        <Typography
+          variant={detailVariant === 'data' ? 'dataSmall' : 'caption'}
+          weight={detailVariant === 'data' ? undefined : 'medium'}
+          color="textLight"
+          numberOfLines={1}>
           {detail}
         </Typography>
       </View>
-      <Icon name="chevron" size="small" color="textLight" />
+      {trailing ?? <Icon name="chevron" size="small" color="textLight" />}
     </Pressable>
   );
 }

@@ -25,6 +25,7 @@ const IconFiles = {
   close: require('@/assets/icons/close.svg'),
   filters: require('@/assets/icons/filters.svg'),
   globe: require('@/assets/icons/globe.svg'),
+  launch: require('@/assets/icons/launch.svg'),
   list: require('@/assets/icons/list.svg'),
   profile: require('@/assets/icons/profile.svg'),
   rocket: require('@/assets/icons/rocket.svg'),
