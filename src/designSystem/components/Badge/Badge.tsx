@@ -1,8 +1,8 @@
 import { View } from 'react-native';
 
 import { Colors, type ThemeColor } from '@/designSystem/abstracts/colors';
-import { styles } from '@/designSystem/components/badge.style';
-import { Typography } from '@/designSystem/components/typography';
+import { styles } from '@/designSystem/components/Badge/Badge.style';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type BadgeProps = {
   label: string;

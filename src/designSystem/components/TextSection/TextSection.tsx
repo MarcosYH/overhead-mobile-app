@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { styles } from '@/designSystem/components/textSection.style';
-import { Typography } from '@/designSystem/components/typography';
+import { styles } from '@/designSystem/components/TextSection/TextSection.style';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type TextSectionProps = {
   title: string;

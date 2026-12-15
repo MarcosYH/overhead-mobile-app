@@ -2,9 +2,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { SatelliteDetail } from '@/components/satelliteDetail/satelliteDetail';
 import { useSatellitePasses } from '@/context/satellitePasses';
-import { Screen } from '@/designSystem/components/screen';
-import { ScreenHeader } from '@/designSystem/components/screenHeader';
-import { StatusMessage } from '@/designSystem/components/statusMessage';
+import { Screen } from '@/designSystem/components/Screen/Screen';
+import { ScreenHeader } from '@/designSystem/components/ScreenHeader/ScreenHeader';
+import { StatusMessage } from '@/designSystem/components/StatusMessage/StatusMessage';
 
 export default function SatelliteDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

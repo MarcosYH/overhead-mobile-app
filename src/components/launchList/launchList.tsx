@@ -5,10 +5,10 @@ import { FlatList, RefreshControl, View } from 'react-native';
 import { LaunchCard } from '@/components/launchCard/launchCard';
 import { styles } from '@/components/launchList/launchList.style';
 import { Colors } from '@/designSystem/abstracts/colors';
-import { Icon } from '@/designSystem/components/icon';
-import { ListRow } from '@/designSystem/components/listRow';
-import { StatusMessage } from '@/designSystem/components/statusMessage';
-import { Typography } from '@/designSystem/components/typography';
+import { Icon } from '@/designSystem/components/Icon/Icon';
+import { ListRow } from '@/designSystem/components/ListRow/ListRow';
+import { StatusMessage } from '@/designSystem/components/StatusMessage/StatusMessage';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 import type { Launch } from '@/types/launch';
 import { formatLaunchDelay } from '@/utils/launchFormat';
 

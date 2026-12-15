@@ -3,9 +3,9 @@ import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Spacing } from '@/designSystem/abstracts/layout';
-import { Button } from '@/designSystem/components/button';
-import { styles } from '@/designSystem/components/filterSheet.style';
-import { Typography } from '@/designSystem/components/typography';
+import { Button } from '@/designSystem/components/Button/Button';
+import { styles } from '@/designSystem/components/FilterSheet/FilterSheet.style';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type FilterSheetProps = {
   visible: boolean;

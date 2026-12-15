@@ -1,9 +1,9 @@
 import { Pressable, View } from 'react-native';
 
 import type { ThemeColor } from '@/designSystem/abstracts/colors';
-import { styles } from '@/designSystem/components/filterChips.style';
-import { KindDot } from '@/designSystem/components/kindDot';
-import { Typography } from '@/designSystem/components/typography';
+import { styles } from '@/designSystem/components/FilterChips/FilterChips.style';
+import { KindDot } from '@/designSystem/components/KindDot/KindDot';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 export type ChipOption<T extends string> = {
   value: T;

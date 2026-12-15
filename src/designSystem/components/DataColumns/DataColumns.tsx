@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
-import { styles } from '@/designSystem/components/dataColumns.style';
-import { Typography } from '@/designSystem/components/typography';
+import { styles } from '@/designSystem/components/DataColumns/DataColumns.style';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type DataColumnsProps = {
   left: string[];

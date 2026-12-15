@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native';
 
-import { styles } from '@/designSystem/components/button.style';
-import { Typography } from '@/designSystem/components/typography';
+import { styles } from '@/designSystem/components/Button/Button.style';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type ButtonProps = {
   label: string;

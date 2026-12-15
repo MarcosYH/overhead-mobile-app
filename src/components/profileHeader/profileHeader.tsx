@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { View } from 'react-native';
 
 import { styles } from '@/components/profileHeader/profileHeader.style';
-import { Typography } from '@/designSystem/components/typography';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 import type { CurrentPlace } from '@/types/place';
 import { formatCoordinates, formatNumber } from '@/utils/satelliteFormat';
 

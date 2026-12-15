@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Icon } from '@/designSystem/components/icon';
-import { styles } from '@/designSystem/components/listRow.style';
-import { Typography } from '@/designSystem/components/typography';
+import { Icon } from '@/designSystem/components/Icon/Icon';
+import { styles } from '@/designSystem/components/ListRow/ListRow.style';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type ListRowProps = {
   title: string;

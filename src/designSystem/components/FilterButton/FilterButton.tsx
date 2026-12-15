@@ -1,8 +1,8 @@
 import { Pressable } from 'react-native';
 
-import { styles } from '@/designSystem/components/filterButton.style';
-import { Icon } from '@/designSystem/components/icon';
-import { Typography } from '@/designSystem/components/typography';
+import { styles } from '@/designSystem/components/FilterButton/FilterButton.style';
+import { Icon } from '@/designSystem/components/Icon/Icon';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 export function FilterButton({ onPress }: { onPress?: () => void }) {
   return (

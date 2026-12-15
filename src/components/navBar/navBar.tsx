@@ -3,8 +3,8 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { styles } from '@/components/navBar/navBar.style';
-import { Icon, type IconName } from '@/designSystem/components/icon';
-import { Typography } from '@/designSystem/components/typography';
+import { Icon, type IconName } from '@/designSystem/components/Icon/Icon';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & { icon: IconName; label: string };
 

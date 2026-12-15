@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import { styles } from '@/designSystem/components/Checkbox/Checkbox.style';
-import { Typography } from '@/designSystem/components/typography';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 export type CheckboxProps = {
   label: string;

@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 
 import { Colors, type ThemeColor } from '@/designSystem/abstracts/colors';
 import type { IconSize } from '@/designSystem/abstracts/layout';
-import { iconStyle } from '@/designSystem/components/icon.style';
+import { iconStyle } from '@/designSystem/components/Icon/Icon.style';
 
 export type IconName = keyof typeof IconFiles;
 

@@ -2,10 +2,10 @@ import { Pressable } from 'react-native';
 
 import type { ThemeColor } from '@/designSystem/abstracts/colors';
 import type { IconSize } from '@/designSystem/abstracts/layout';
-import { Icon, type IconName } from '@/designSystem/components/icon';
-import { styles } from '@/designSystem/components/iconButton.style';
+import { Icon, type IconName } from '@/designSystem/components/Icon/Icon';
+import { styles } from '@/designSystem/components/HeaderButton/HeaderButton.style';
 
-type IconButtonProps = {
+type HeaderButtonProps = {
   icon: IconName;
   label: string;
   onPress: () => void;
@@ -14,7 +14,7 @@ type IconButtonProps = {
   flipped?: boolean;
 };
 
-export function IconButton({ icon, label, onPress, size, color, flipped }: IconButtonProps) {
+export function HeaderButton({ icon, label, onPress, size, color, flipped }: HeaderButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"

@@ -3,9 +3,9 @@ import { FlatList } from 'react-native';
 
 import { styles } from '@/components/satelliteList/satelliteList.style';
 import type { SatellitePass } from '@/types/satellite';
-import { KindDot } from '@/designSystem/components/kindDot';
-import { ListRow } from '@/designSystem/components/listRow';
-import { StatusMessage } from '@/designSystem/components/statusMessage';
+import { KindDot } from '@/designSystem/components/KindDot/KindDot';
+import { ListRow } from '@/designSystem/components/ListRow/ListRow';
+import { StatusMessage } from '@/designSystem/components/StatusMessage/StatusMessage';
 import { formatSummary } from '@/utils/satelliteFormat';
 import { kindInfo } from '@/utils/satelliteKinds';
 

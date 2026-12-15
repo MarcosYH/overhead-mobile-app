@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
-import { Typography } from '@/designSystem/components/typography';
-import { styles } from '@/designSystem/components/valueTile.style';
+import { Typography } from '@/designSystem/components/Typography/Typography';
+import { styles } from '@/designSystem/components/ValueTile/ValueTile.style';
 
 type ValueTileProps = {
   value: string;

@@ -5,7 +5,7 @@ import { Pressable } from 'react-native';
 import { iconFrames, styles } from '@/components/TabBarItem/TabBarItem.style';
 import { Colors, type ThemeColor } from '@/designSystem/abstracts/colors';
 import { IconFiles, type IconName } from '@/designSystem/base/icons';
-import { Typography } from '@/designSystem/components/typography';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type TabBarItemProps = Omit<TabTriggerSlotProps, 'ref'> & {
   label: string;

@@ -1,6 +1,6 @@
 import { Text, type TextProps } from 'react-native';
 
-import { typographyStyle, type TextLook } from '@/designSystem/components/typography.style';
+import { typographyStyle, type TextLook } from '@/designSystem/components/Typography/Typography.style';
 
 type TypographyProps = TextProps & TextLook;
 

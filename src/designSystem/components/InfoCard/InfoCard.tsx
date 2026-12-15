@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
-import { styles } from '@/designSystem/components/infoCard.style';
-import { Typography } from '@/designSystem/components/typography';
+import { styles } from '@/designSystem/components/InfoCard/InfoCard.style';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 export type InfoRow = { label: string; value: string };
 

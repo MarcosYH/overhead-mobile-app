@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { styles } from '@/designSystem/components/filterSection.style';
-import { Typography } from '@/designSystem/components/typography';
+import { styles } from '@/designSystem/components/FilterSection/FilterSection.style';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type FilterSectionProps = {
   title: string;
