@@ -1,5 +1,7 @@
-import type { TrackedObject } from '@/data/trackedObject';
-import { TrackedObjectSeed } from '@/data/trackedObjectSeed';
+import type { OMMJsonObject } from 'satellite.js';
+
+import type { TrackedObject, TrackedObjectKind } from '@/data/trackedObject';
+import { DebrisSeed, SatelliteSeed } from '@/data/trackedObjectSeed';
 
 export interface TrackedObjectRepository {
   listObjects(): Promise<TrackedObject[]>;
@@ -7,8 +9,15 @@ export interface TrackedObjectRepository {
 
 export class SeedRepository implements TrackedObjectRepository {
   listObjects() {
-    return Promise.resolve(TrackedObjectSeed);
+    return Promise.resolve([
+      ...tagRecords('satellite', SatelliteSeed),
+      ...tagRecords('debris', DebrisSeed),
+    ]);
   }
 }
 
 export const trackedObjectRepository: TrackedObjectRepository = new SeedRepository();
+
+function tagRecords(kind: TrackedObjectKind, records: OMMJsonObject[]): TrackedObject[] {
+  return records.map((record) => ({ kind, record }));
+}

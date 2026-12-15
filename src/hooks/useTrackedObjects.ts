@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import type { TrackedObject, TrackedObjectKind } from '@/data/trackedObject';
 import { trackedObjectRepository } from '@/data/trackedObjectRepository';
@@ -7,10 +7,11 @@ export type KindCounts = Record<TrackedObjectKind, number>;
 
 export function useTrackedObjects() {
   const [objects, setObjects] = useState<TrackedObject[]>([]);
+  const refresh = useCallback(() => trackedObjectRepository.listObjects().then(setObjects), []);
   useEffect(() => {
-    trackedObjectRepository.listObjects().then(setObjects);
-  }, []);
-  return { objects, counts: countByKind(objects) };
+    refresh();
+  }, [refresh]);
+  return { objects, counts: countByKind(objects), refresh };
 }
 
 function countByKind(objects: TrackedObject[]): KindCounts {
