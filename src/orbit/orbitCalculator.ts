@@ -1,11 +1,15 @@
 import {
   degreesLat,
   degreesLong,
+  degreesToRadians,
+  ecfToLookAngles,
+  eciToEcf,
   eciToGeodetic,
   gstime,
   json2satrec,
   propagate,
   type EciVec3,
+  type GeodeticLocation,
 } from 'satellite.js';
 
 import { noradIdOf, type TrackedObject, type TrackedObjectKind } from '@/data/trackedObject';
@@ -18,11 +22,17 @@ export type GeodeticPosition = {
   altitude: number;
 };
 
+export type Observer = {
+  latitude: number;
+  longitude: number;
+};
+
 export type ObjectMotion = {
   altitude: number;
   speed: number;
 };
 
+const LOW_ORBIT_CEILING = 2000;
 const PATH_SAMPLES = 120;
 const MINUTES_PER_DAY = 1440;
 const MILLISECONDS_PER_MINUTE = 60_000;
@@ -49,6 +59,21 @@ export class OrbitCalculator {
       speed: vectorLength(state.velocity) * SECONDS_PER_HOUR,
     };
   }
+
+  lowOrbitObjects(objects: TrackedObject[], date: Date): TrackedObject[] {
+    const siderealTime = gstime(date);
+    return objects.filter((tracked) => isUnderCeiling(tracked, date, siderealTime));
+  }
+
+  overheadObjects(objects: TrackedObject[], observer: Observer, date: Date): TrackedObject[] {
+    const siderealTime = gstime(date);
+    const site: GeodeticLocation = {
+      latitude: degreesToRadians(observer.latitude),
+      longitude: degreesToRadians(observer.longitude),
+      height: 0,
+    };
+    return objects.filter((tracked) => isAboveHorizon(tracked, date, siderealTime, site));
+  }
 }
 
 function locateObject(tracked: TrackedObject, date: Date, siderealTime: number) {
@@ -62,6 +87,21 @@ function locateObject(tracked: TrackedObject, date: Date, siderealTime: number) 
     longitude: degreesLong(location.longitude),
     altitude: location.height,
   };
+}
+
+function isUnderCeiling(tracked: TrackedObject, date: Date, siderealTime: number) {
+  const state = propagateObject(tracked, date);
+  return !!state && eciToGeodetic(state.position, siderealTime).height < LOW_ORBIT_CEILING;
+}
+
+function isAboveHorizon(
+  tracked: TrackedObject,
+  date: Date,
+  siderealTime: number,
+  site: GeodeticLocation,
+) {
+  const state = propagateObject(tracked, date);
+  return !!state && ecfToLookAngles(site, eciToEcf(state.position, siderealTime)).elevation > 0;
 }
 
 function propagateObject(tracked: TrackedObject, date: Date) {

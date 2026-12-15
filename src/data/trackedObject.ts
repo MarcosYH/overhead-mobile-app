@@ -6,6 +6,8 @@ export type TrackedObjectKind = 'plane' | 'satellite' | 'debris';
 
 export type KindSelection = Record<TrackedObjectKind, boolean>;
 
+export type KindCounts = Record<TrackedObjectKind, number>;
+
 export type TrackedObject = {
   kind: TrackedObjectKind;
   record: OMMJsonObject;
@@ -23,4 +25,11 @@ export function noradIdOf(tracked: TrackedObject) {
 
 export function filterByKinds(objects: TrackedObject[], kinds: KindSelection) {
   return objects.filter((tracked) => kinds[tracked.kind]);
+}
+
+export function countByKind(objects: TrackedObject[]): KindCounts {
+  return objects.reduce<KindCounts>(
+    (counts, tracked) => ({ ...counts, [tracked.kind]: counts[tracked.kind] + 1 }),
+    { plane: 0, satellite: 0, debris: 0 },
+  );
 }

@@ -6,26 +6,32 @@ import { globeHost } from '@/components/Globe3D/Globe3D.style';
 import { GlobeHeader } from '@/components/GlobeHeader/GlobeHeader';
 import { MapControls } from '@/components/MapControls/MapControls';
 import { ObjectSheet } from '@/components/ObjectSheet/ObjectSheet';
-import { filterByKinds, noradIdOf, type TrackedObjectKind } from '@/data/trackedObject';
-import { useObjectFilters } from '@/hooks/useObjectFilters';
+import { countByKind, noradIdOf } from '@/data/trackedObject';
+import { filterObjects, useObjectFilters } from '@/hooks/useObjectFilters';
 import { useTrackedObjects } from '@/hooks/useTrackedObjects';
 import { useUserPosition } from '@/hooks/useUserPosition';
 import { OrbitCalculator } from '@/orbit/orbitCalculator';
 
 export default function GlobePage() {
-  const { objects, counts } = useTrackedObjects();
+  const { objects } = useTrackedObjects();
   const filters = useObjectFilters();
+  const { kinds, scope, observer } = filters;
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const visible = useMemo(() => filterByKinds(objects, filters.kinds), [objects, filters.kinds]);
+  const visible = useMemo(
+    () => filterObjects(objects, { kinds, scope, observer }),
+    [objects, kinds, scope, observer],
+  );
   const selected = visible.find((tracked) => noradIdOf(tracked) === selectedId);
   const motion = useMemo(
     () => selected && new OrbitCalculator().objectMotion(selected, new Date()),
     [selected],
   );
-  const toggleKind = (kind: TrackedObjectKind) => {
-    filters.toggleKind(kind);
-    if (selected?.kind === kind) setSelectedId(null);
-  };
+  const clearing =
+    <Value, Result>(action: (value: Value) => Result) =>
+    (value: Value) => {
+      setSelectedId(null);
+      return action(value);
+    };
   const globeCamera = useRef<GlobeCamera>(null);
   const findPosition = useUserPosition();
   const focusUser = async () => {
@@ -38,11 +44,18 @@ export default function GlobePage() {
       <Globe3D
         ref={globeCamera}
         objects={visible}
-        selectedId={selectedId}
+        selectedId={selected ? selectedId : null}
         onSelect={setSelectedId}
         dom={globeHost}
       />
-      <GlobeHeader counts={counts} filters={{ ...filters, toggleKind }} />
+      <GlobeHeader
+        counts={countByKind(visible)}
+        filters={{
+          ...filters,
+          toggleKind: clearing(filters.toggleKind),
+          selectScope: clearing(filters.selectScope),
+        }}
+      />
       <MapControls
         onLocate={focusUser}
         onZoomIn={() => globeCamera.current?.zoomIn()}

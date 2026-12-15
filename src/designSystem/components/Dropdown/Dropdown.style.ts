@@ -18,15 +18,8 @@ export const styles = StyleSheet.create({
     width: IconSizes.small,
     height: IconSizes.small,
   },
-  anchor: {
-    position: 'absolute',
-    top: 50,
-    left: 10,
-    alignItems: 'flex-start',
-    pointerEvents: 'box-none',
-    ...Layers.raised,
-  },
   panel: {
+    position: 'absolute',
     paddingHorizontal: Spacing.medium,
     paddingVertical: Spacing.small,
     borderRadius: Radius.large,

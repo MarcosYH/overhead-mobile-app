@@ -105,7 +105,7 @@ export default function Globe3D({ ref, objects, selectedId, onSelect }: Globe3DP
     if (!scene || !markers) return;
     const positions = new OrbitCalculator().geodeticPositions(objects, new Date());
     renderMarkers(markers, new CesiumConverter().markerBatch(positions));
-    sizeMarkers(scene, markers, focusHolder.current);
+    paintMarkers(scene, markers, focusHolder.current);
   }, [objects]);
   useEffect(() => {
     const widget = widgetHolder.current;
@@ -160,7 +160,7 @@ function mountGlobe(
 function listenZoom(scene: Scene, markers: BillboardCollection, focusHolder: FocusHolder) {
   scene.camera.percentageChanged = ZOOM_SENSITIVITY;
   return scene.camera.changed.addEventListener(() =>
-    sizeMarkers(scene, markers, focusHolder.current),
+    paintMarkers(scene, markers, focusHolder.current),
   );
 }
 
@@ -169,15 +169,19 @@ function renderMarkers(collection: BillboardCollection, markers: CesiumMarker[])
   markers.forEach((marker) => collection.add(marker));
 }
 
-function sizeMarkers(scene: Scene, collection: BillboardCollection, focus: FocusState) {
+function paintMarkers(scene: Scene, collection: BillboardCollection, focus: FocusState) {
   const ratio = zoomRatio(scene.camera.positionCartographic.height);
   const size = CesiumMath.lerp(MARKER_MIN_SIZE, MARKER_MAX_SIZE, ratio);
   const focusSize = MARKER_MAX_SIZE * FOCUS_SCALE;
+  const crowdAlpha = 1 - focusPresence(focus);
   for (let index = 0; index < collection.length; index++) {
     const marker = collection.get(index);
     const markerPixels = CesiumMath.lerp(size, focusSize, focusWeight(focus, marker.id));
+    const markerAlpha = isFocusMarker(focus, marker.id) ? 1 : crowdAlpha;
     marker.width = markerPixels;
     marker.height = markerPixels;
+    marker.color = Color.WHITE.withAlpha(markerAlpha);
+    marker.show = markerAlpha > 0;
   }
   scene.requestRender();
 }
@@ -191,6 +195,18 @@ function focusWeight(focus: FocusState, noradId: number) {
   if (noradId === focus.coming?.noradId) return eased;
   if (noradId === focus.leaving?.noradId) return 1 - eased;
   return 0;
+}
+
+function focusPresence(focus: FocusState) {
+  const eased = EasingFunction.CUBIC_OUT(focus.progress);
+  if (focus.coming && focus.leaving) return 1;
+  if (focus.coming) return eased;
+  if (focus.leaving) return 1 - eased;
+  return 0;
+}
+
+function isFocusMarker(focus: FocusState, noradId: number) {
+  return noradId === focus.coming?.noradId || noradId === focus.leaving?.noradId;
 }
 
 function shiftFocus(focus: FocusState, orbit: PolylineCollection, tracked?: TrackedObject) {
@@ -241,7 +257,7 @@ function paintFocus(
   progress: number,
 ) {
   focus.progress = progress;
-  sizeMarkers(scene, markers, focus);
+  paintMarkers(scene, markers, focus);
   fadeOrbit(focus, focus.coming);
   fadeOrbit(focus, focus.leaving);
   if (progress === 1) dropLeaving(orbit, focus);
