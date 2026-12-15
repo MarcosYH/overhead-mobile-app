@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { LaunchFilters } from '@/components/launchFilters/launchFilters';
 import { LaunchList } from '@/components/launchList/launchList';
-import { FilterButton } from '@/designSystem/components/filterButton';
-import { Screen } from '@/designSystem/components/screen';
-import { ScreenHeader } from '@/designSystem/components/screenHeader';
-import { StatusMessage } from '@/designSystem/components/statusMessage';
+import { FilterButton } from '@/designSystem/components/FilterButton/FilterButton';
+import { Screen } from '@/designSystem/components/Screen/Screen';
+import { ScreenHeader } from '@/designSystem/components/ScreenHeader/ScreenHeader';
+import { StatusMessage } from '@/designSystem/components/StatusMessage/StatusMessage';
 import { useClock } from '@/hooks/useClock';
 import { useUpcomingLaunches } from '@/hooks/useUpcomingLaunches';
 import { DEFAULT_LAUNCH_FILTERS, describeLaunchFilters, filterLaunches } from '@/utils/launchFilters';

@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { SatelliteFilters } from '@/components/satelliteFilters/satelliteFilters';
 import { SatelliteList } from '@/components/satelliteList/satelliteList';
 import { useSatellitePasses } from '@/context/satellitePasses';
-import { FilterButton } from '@/designSystem/components/filterButton';
-import { Screen } from '@/designSystem/components/screen';
-import { ScreenHeader } from '@/designSystem/components/screenHeader';
-import { StatusMessage } from '@/designSystem/components/statusMessage';
+import { FilterButton } from '@/designSystem/components/FilterButton/FilterButton';
+import { Screen } from '@/designSystem/components/Screen/Screen';
+import { ScreenHeader } from '@/designSystem/components/ScreenHeader/ScreenHeader';
+import { StatusMessage } from '@/designSystem/components/StatusMessage/StatusMessage';
 import { DEFAULT_FILTERS, describeFilters, filterPasses } from '@/utils/satelliteFilters';
 
 export default function AuDessusScreen() {

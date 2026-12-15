@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { LaunchDetail } from '@/components/launchDetail/launchDetail';
-import { Screen } from '@/designSystem/components/screen';
-import { ScreenHeader } from '@/designSystem/components/screenHeader';
-import { StatusMessage } from '@/designSystem/components/statusMessage';
+import { Screen } from '@/designSystem/components/Screen/Screen';
+import { ScreenHeader } from '@/designSystem/components/ScreenHeader/ScreenHeader';
+import { StatusMessage } from '@/designSystem/components/StatusMessage/StatusMessage';
 import { useUpcomingLaunches } from '@/hooks/useUpcomingLaunches';
 
 export default function LaunchDetailScreen() {
