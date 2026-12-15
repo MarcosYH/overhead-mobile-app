@@ -47,7 +47,7 @@ export function LaunchList({ launches, now, refreshing, onRefresh }: LaunchListP
         </Typography>
       }
       ListEmptyComponent={
-        featured.length === 0 ? <StatusMessage message="Aucun lancement ne correspond à ces filtres." /> : null
+        featured.length === 0 ? <StatusMessage message="Aucun lancement ne correspond à ces filtres." /> : undefined
       }
       renderItem={({ item }) => (
         <ListRow
