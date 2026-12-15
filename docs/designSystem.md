@@ -1,113 +1,80 @@
 # Design system
 
-Code source : `src/designSystem/`
-
-## Principe
-
-- TypeScript contient toutes les valeurs de style : couleurs, polices, espacements, échelle typographique.
-- `StyleSheet` de React Native est le seul outil de style (iOS et Android).
-- Pas de web : pas de CSS, pas de Sass (le natif ignore les fichiers `.css`/`.scss`).
+Code : `src/designSystem/`. Source des valeurs : Figma « Charte graphique & Design system ». Style uniquement via `StyleSheet` (pas de CSS).
 
 ## Couches
 
-Une couche n'importe que depuis les couches situées au-dessus d'elle.
+Une couche n'importe que depuis les couches au-dessus : `abstracts/` → `base/` → `components/`.
 
-| Dossier       | Contenu                                                              |
-| ------------- | -------------------------------------------------------------------- |
-| `abstracts/`  | tokens : `colors.ts`, `fonts.ts`, `layout.ts`                        |
-| `base/`       | règles communes construites à partir des tokens : `fonts.ts`         |
-| `components/` | composants de base construits à partir des tokens et de `base/`      |
+| Dossier       | Contenu                                                    |
+| ------------- | ---------------------------------------------------------- |
+| `abstracts/`  | tokens : `colors.ts`, `fonts.ts`, `layout.ts`              |
+| `base/`       | `fonts.ts` (`FontFiles`), `icons.ts` (`IconFiles`), `assets.d.ts` |
+| `components/` | composants de base (un dossier PascalCase par composant)   |
 
-Source des valeurs : page Figma « Charte graphique & Design system ».
+## Couleurs (`Colors`, type `ThemeColor`)
 
-Rangement des composants, fichiers `.style.ts`, règles de code et checklist : voir [devGuidelines.md](devGuidelines.md).
+| Clé | Valeur | Clé | Valeur |
+| --- | --- | --- | --- |
+| `backgroundDarker` | `#171C30` | `textLight` | `#D9D9D9` |
+| `backgroundDarkerGlass` | `rgba(23, 28, 48, 0.6)` | `textLighter` | `#C8DAFE` |
+| `backgroundSecond` | `#3D5384` | `accentGreen` | `#7FB9C7` |
+| `titleDark` | `#1A539A` | `accentPurple` | `#8972FF` |
+| `titleWhite` | `#FAF9F6` | `accentOrange` | `#FF7266` |
+| `transparent` | `transparent` | | |
 
-## Couleurs
+## Mise en page (`layout.ts`)
 
-Une seule palette (pas de mode clair/sombre dans Figma). Chaque clé correspond à un style de couleur Figma.
+| Token | Valeurs |
+| --- | --- |
+| `Spacing` | `tiny` 4, `small` 8, `medium` 12, `large` 16, `xlarge` 24, `huge` 32 |
+| `Radius` | `small` 4, `medium` 8, `large` 12, `xlarge` 20, `full` 999 |
+| `IconSizes` | `small` 20, `medium` 30, `large` 40 (type `IconSize`) |
+| `BorderWidths` | `thin` 1, `regular` 2 |
+| `Layers` | `base` 0, `raised` 1, `overlay` 2, `floating` 3 (`zIndex` + `elevation`, à étaler : `...Layers.raised`) |
 
-| Clé                | Style Figma                              | Hex       |
-| ------------------ | ---------------------------------------- | --------- |
-| `backgroundDarker` | Backgrounds \| Darker                    | `#171C30` |
-| `backgroundSecond` | Backgrounds second \| Dark               | `#3D5384` |
-| `titleDark`        | Dark Titles \| Dark Blue                 | `#1A539A` |
-| `titleWhite`       | Titles \| White                          | `#FAF9F6` |
-| `textLight`        | Light Texts \| Blue                      | `#D9D9D9` |
-| `textLighter`      | Lighter Texts \| Light Blue              | `#C8DAFE` |
-| `accentGreen`      | Accentuation 1 \| Green Accent           | `#7FB9C7` |
-| `accentOrange`     | Accentuation important \| Orange Accent  | `#FF7266` |
+## Typographie (`fonts.ts`)
 
-`ThemeColor` est le type d'une clé de couleur (pour typer une prop).
+Familles : `title` Quicksand, `body` Roboto, `label` Space Grotesk, `data` DM Mono. Tailles `FontSizes` : `tiny` 11, `small` 13, `base` 15, `medium` 17, `large` 20, `huge` 26. Graisses : `light`, `regular`, `medium`, `bold`.
 
-## Typographie
+| Variante | Rôle / taille / graisse | Variante | Rôle / taille / graisse |
+| --- | --- | --- | --- |
+| `screenTitle` | title / huge / bold | `overline` | label / tiny / medium, majuscules |
+| `sectionTitle` | title / large / bold | `dataSmall` | data / small / regular |
+| `cardTitle` | title / medium / bold | `data` | data / base / medium |
+| `body` | body / base / regular | `dataLarge` | data / medium / medium |
+| `caption` | body / small / regular | `countdown` | data / large / medium |
+| `label` | label / base / medium | | |
 
-Un style de texte = famille + taille + graisse. Pas d'interligne ni d'espacement de lettres.
+Texte uniquement via `Typography` (`variant`, `weight?`, `italic?`, `underline?`, `color?` + props de `Text`). Jamais `fontWeight`/`fontStyle`. Polices chargées par `useFonts` dans `src/app/_layout.tsx`.
 
-Familles par rôle : `title` Quicksand, `body` Roboto, `label` Space Grotesk, `data` DM Mono.
+## Composants (`components/`)
 
-Échelle de tailles (`FontSizes`, un seul endroit) : `tiny` 11, `small` 13, `base` 15, `medium` 17, `large` 20, `huge` 26.
+| Composant | Rôle | Props |
+| --- | --- | --- |
+| `Typography` | tout texte | voir plus haut |
+| `RoundButton` | pilule blanche avec icône système (`expo-symbols`) | `symbol`, `label`, `onPress` |
+| `IconButton` | icône SVG cliquable sans fond | `icon`, `label`, `size`, `onPress` |
+| `LegendItem` | ligne de légende : nom, compteur, pastille | `label`, `count`, `tone` |
+| `Dropdown` | bouton + panneau sous le bouton, un tap ouvre/ferme | `label`, `icon`, `children` |
+| `Checkbox` | case à cocher avec libellé (rôle `checkbox`) | `label`, `selected`, `onPress` |
+| `Radio` | bouton radio avec libellé (rôle `radio`) ; groupe dans une `View` `radiogroup` | `label`, `selected`, `onPress` |
 
-| Variante       | Rôle    | Taille        | Graisse par défaut |
-| -------------- | ------- | ------------- | ------------------ |
-| `screenTitle`  | `title` | `huge` 26     | `bold`             |
-| `sectionTitle` | `title` | `large` 20    | `bold`             |
-| `cardTitle`    | `title` | `medium` 17   | `bold`             |
-| `body`         | `body`  | `base` 15     | `regular`          |
-| `caption`      | `body`  | `small` 13    | `regular`          |
-| `label`        | `label` | `base` 15     | `medium`           |
-| `overline`     | `label` | `tiny` 11     | `medium`, majuscules |
-| `dataSmall`    | `data`  | `small` 13    | `regular`          |
-| `data`         | `data`  | `base` 15     | `medium`           |
-| `dataLarge`    | `data`  | `medium` 17   | `medium`           |
-| `countdown`    | `data`  | `large` 20    | `medium`           |
+Un bouton sans texte visible prend un `label` (lecteur d'écran).
 
-`Typography` est le point d'entrée unique. `weight` remplace la graisse par défaut ; `italic`, `underline`, `color` sont optionnels ; les autres props de `Text` passent telles quelles :
+## Icônes
 
-```tsx
-<Typography variant="cardTitle" weight="medium" italic underline color="titleWhite" numberOfLines={1}>
-  ISS
-</Typography>
-```
+SVG Figma dans `assets/icons/` (jamais modifiés), affichés avec `Image` d'`expo-image` (`tintColor` pour recolorer) ; icônes système via `expo-symbols`. Préchargées dans `_layout.tsx`.
 
-- Graisses : `light`, `regular`, `medium`, `bold`.
-- Pas d'italique pour Quicksand et Space Grotesk, pas de bold pour DM Mono : la retombée se règle au chargement (voir plus bas).
-- Ne jamais utiliser `fontWeight` ni `fontStyle` : chaque graisse/italique est un fichier de police distinct.
-- Sans `color`, le texte prend la couleur par défaut de React Native (sombre) : la passer sur fond sombre.
+1. Déposer le SVG dans `assets/icons/` (nom camelCase).
+2. L'importer dans `base/icons.ts` et l'ajouter à `IconFiles`.
+3. L'utiliser par son nom : `<IconButton icon="share" … />`.
 
-### Écarts avec la maquette Figma
+## Règles
 
-Tailles fusionnées dans l'échelle (validé client) :
-
-| Figma | Code | Usage                          |
-| ----- | ---- | ------------------------------ |
-| 12    | 13   | chiffres petits (`dataSmall`)  |
-| 14    | 15   | titre d'élément de liste, chiffres (`data`) |
-| 16    | 15   | label de filtre (`label`)      |
-| 18    | 17   | chiffres moyens (`dataLarge`)  |
-| 22    | 20   | compte à rebours (`countdown`) |
-
-Le zoom +/- (30) est une icône, pas du texte.
-
-## Chargement des polices
-
-Les noms de police suivent le format `Famille-Graisse[Italic]` (ex. `Quicksand-Bold`, `Roboto-LightItalic`). Le type `FontName` liste les 32 noms.
-
-- `base/fonts.ts` exporte `FontFiles` : chaque nom → un fichier des paquets `@expo-google-fonts/*`. `satisfies Record<FontName, number>` fait échouer la compilation si un nom manque.
-- `src/app/_layout.tsx` charge la table avec `useFonts` (`expo-font`) et n'affiche rien tant que ce n'est pas fini : l'écran de démarrage reste visible.
-- En cas d'erreur de chargement, l'app continue avec la police système.
-- Chaque fichier est importé depuis son sous-chemin (ex. `@expo-google-fonts/quicksand/700Bold`) : seuls les fichiers utilisés sont embarqués.
-
-Retombées :
-
-| Nom                                 | Fichier utilisé            |
-| ----------------------------------- | -------------------------- |
-| `Quicksand-*Italic`                 | version droite             |
-| `SpaceGrotesk-*Italic`              | version droite             |
-| `DMMono-Bold` / `DMMono-BoldItalic` | `500Medium` (et son italique) |
-
-Rester sur `useFonts` : avec le plugin de config `expo-font`, les noms viennent des fichiers et ces alias n'existent pas. Changer de méthode ne toucherait que `fontName` dans `typography.style.ts`.
-
-## Ajouter un token
-
-1. Ajouter la clé dans le bon fichier de `abstracts/`.
-2. Ne jamais écrire de valeur brute (hex, police, espacement) en dehors de `src/designSystem`.
+- Aucune valeur brute (hex, police, taille) hors de `src/designSystem/abstracts`.
+- Une valeur utilisée par un seul composant reste une constante locale de son fichier de style.
+- Un élément qui doit se détacher du fond prend `backgroundSecond`.
+- `elevation` (dans `Layers`) dessine une ombre sur Android si la vue a un fond.
+- La racine de page (`SafeAreaView` `flex: 1`) porte la zone sûre et doit être l'unique enfant plein écran : sur Android le conteneur d'écran coupe ses enfants directs à leurs bords.
+- Nouveau token : l'ajouter au bon fichier de `abstracts/`.
