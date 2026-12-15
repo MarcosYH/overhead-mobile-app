@@ -1,0 +1,67 @@
+import { FlatList, RefreshControl, View } from 'react-native';
+
+import { LaunchCard } from '@/components/launchCard/launchCard';
+import { styles } from '@/components/launchList/launchList.style';
+import { Colors } from '@/designSystem/abstracts/colors';
+import { Icon } from '@/designSystem/components/icon';
+import { ListRow } from '@/designSystem/components/listRow';
+import { StatusMessage } from '@/designSystem/components/statusMessage';
+import { Typography } from '@/designSystem/components/typography';
+import type { Launch } from '@/services/launchLibrary.service';
+import { formatLaunchDelay } from '@/utils/launchFormat';
+
+type LaunchListProps = {
+  launches: Launch[];
+  now: number;
+  refreshing: boolean;
+  onRefresh: () => void;
+};
+
+const FEATURED_COUNT = 2;
+
+export function LaunchList({ launches, now, refreshing, onRefresh }: LaunchListProps) {
+  const featured = launches.slice(0, FEATURED_COUNT);
+  const upcoming = launches.slice(FEATURED_COUNT);
+
+  return (
+    <FlatList
+      data={upcoming}
+      keyExtractor={({ id }) => id}
+      contentContainerStyle={styles.list}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.accentOrange} />}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          {featured.map((launch) => (
+            <LaunchCard key={launch.id} launch={launch} now={now} />
+          ))}
+          {upcoming.length > 0 && (
+            <Typography variant="overline" weight="bold" color="textLight" style={styles.section}>
+              Prochainement
+            </Typography>
+          )}
+        </View>
+      }
+      ListFooterComponent={
+        <Typography variant="dataSmall" color="textLight" style={styles.credit}>
+          Données : Launch Library 2 (The Space Devs)
+        </Typography>
+      }
+      ListEmptyComponent={
+        featured.length === 0 ? <StatusMessage message="Aucun lancement ne correspond à ces filtres." /> : null
+      }
+      renderItem={({ item }) => (
+        <ListRow
+          title={item.rocket}
+          detail={`${item.provider} · ${item.location}`}
+          detailVariant="text"
+          leading={<Icon name="launch" size="xlarge" color="accentOrange" />}
+          trailing={
+            <Typography variant="label" weight="bold" color="accentOrange">
+              {formatLaunchDelay(item.net, now)}
+            </Typography>
+          }
+        />
+      )}
+    />
+  );
+}

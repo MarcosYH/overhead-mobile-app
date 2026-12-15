@@ -1,46 +1,48 @@
 import type { SatellitePass } from '@/context/satellitePasses';
+import type { ChipOption } from '@/designSystem/components/filterChips';
 import { PASS_ELEVATION_DEGREES } from '@/utils/satellite-predictions';
 import { SATELLITE_KINDS, type SatelliteKind } from '@/utils/satelliteKinds';
 
-export type SatelliteZone = (typeof SATELLITE_ZONES)[number]['zone'];
+export type SatelliteZone = (typeof SATELLITE_ZONES)[number]['value'];
+export type KindFilter = SatelliteKind | 'all';
 
 export type SatelliteFilters = {
-  kinds: SatelliteKind[];
+  kind: KindFilter;
   zone: SatelliteZone;
 };
 
 export const SATELLITE_ZONES = [
-  { zone: 'nearby', label: 'Autour de moi' },
-  { zone: 'lowOrbit', label: 'Orbites basses' },
-  { zone: 'all', label: 'Tout' },
+  { value: 'all', label: 'Tout' },
+  { value: 'nearby', label: 'Autour de moi' },
+  { value: 'lowOrbit', label: 'Orbites basses' },
 ] as const;
 
-export const DEFAULT_FILTERS: SatelliteFilters = {
-  kinds: SATELLITE_KINDS.map(({ kind }) => kind),
-  zone: 'all',
-};
+export const DEFAULT_FILTERS: SatelliteFilters = { kind: 'all', zone: 'all' };
 
 const NEARBY_WINDOW_MS = 60 * 60 * 1000;
 const LOW_ORBIT_MAX_KM = 2000;
 
-export function filterPasses(passes: SatellitePass[], filters: SatelliteFilters, now: number) {
-  return passes.filter((pass) => filters.kinds.includes(pass.kind) && isInZone(pass, filters.zone, now));
+export function filterPasses(passes: SatellitePass[], { kind, zone }: SatelliteFilters, now: number) {
+  return passes.filter((pass) => (kind === 'all' || pass.kind === kind) && isInZone(pass, zone, now));
 }
 
-export function countByKind(passes: SatellitePass[], zone: SatelliteZone, now: number) {
-  const counts = Object.fromEntries(SATELLITE_KINDS.map(({ kind }) => [kind, 0])) as Record<SatelliteKind, number>;
-  passes.forEach((pass) => {
-    if (isInZone(pass, zone, now)) counts[pass.kind] += 1;
-  });
-  return counts;
+export function kindChips(passes: SatellitePass[], zone: SatelliteZone, now: number): ChipOption<KindFilter>[] {
+  const inZone = passes.filter((pass) => isInZone(pass, zone, now));
+  return [
+    { value: 'all', label: 'Tous', count: inZone.length },
+    ...SATELLITE_KINDS.map(({ kind, label, color }) => ({
+      value: kind,
+      label,
+      color,
+      count: inZone.filter((pass) => pass.kind === kind).length,
+    })),
+  ];
 }
 
-export function describeFilters({ kinds, zone }: SatelliteFilters) {
-  const zoneLabel = SATELLITE_ZONES.find((option) => option.zone === zone)?.label ?? '';
-  if (kinds.length === SATELLITE_KINDS.length) return zoneLabel;
-  if (kinds.length === 0) return 'Aucun type sélectionné';
-  const kindLabels = SATELLITE_KINDS.filter(({ kind }) => kinds.includes(kind)).map(({ label }) => label);
-  return `${kindLabels.join(', ')} · ${zoneLabel}`;
+export function describeFilters({ kind, zone }: SatelliteFilters, count: number) {
+  const kindLabel = SATELLITE_KINDS.find((option) => option.kind === kind)?.label ?? 'Tous les objets';
+  const zoneLabel = zone === 'all' ? null : SATELLITE_ZONES.find((option) => option.value === zone)?.label;
+  return [kindLabel, zoneLabel, count].filter((part) => part !== null).join(' · ');
 }
 
 function isInZone({ prediction }: SatellitePass, zone: SatelliteZone, now: number) {

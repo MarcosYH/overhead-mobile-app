@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 
 import { styles } from '@/components/satelliteDetail/satelliteDetail.style';
 import type { SatellitePass } from '@/context/satellitePasses';
 import { DataColumns } from '@/designSystem/components/dataColumns';
 import { InfoCard, type InfoRow } from '@/designSystem/components/infoCard';
+import { useClock } from '@/hooks/useClock';
 import type { Satellite } from '@/services/celestrak.service';
 import {
   describePass,
@@ -34,7 +34,7 @@ const EARTH_RADIUS_KM = 6378.137;
 const EARTH_MU = 398600.4418;
 
 export function SatelliteDetail({ pass, observer }: SatelliteDetailProps) {
-  const now = useClock();
+  const now = useClock(1000);
   const minute = Math.floor(now / 60_000) * 60_000;
   const { satellite } = pass;
   const upcoming = upcomingPass(satellite, observer, minute);
@@ -47,15 +47,6 @@ export function SatelliteDetail({ pass, observer }: SatelliteDetailProps) {
       <DataColumns left={elementLines(satellite)} right={altitudeLines(satellite)} />
     </ScrollView>
   );
-}
-
-function useClock() {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
 }
 
 function identityLines({ satellite, kind }: SatellitePass) {

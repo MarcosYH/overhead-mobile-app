@@ -10,6 +10,10 @@ export const styles = StyleSheet.create({
     paddingHorizontal: Spacing.large,
     paddingVertical: Spacing.small,
   },
+  primary: {
+    backgroundColor: Colors.textLighter,
+    borderRadius: Radius.full,
+  },
   pressed: {
     opacity: 0.7,
   },
