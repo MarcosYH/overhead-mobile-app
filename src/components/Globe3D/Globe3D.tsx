@@ -9,6 +9,7 @@ import {
   CesiumWidget,
   Color,
   EasingFunction,
+  HeadingPitchRange,
   ImageryLayer,
   Material,
   Math as CesiumMath,
@@ -19,12 +20,11 @@ import {
   ScreenSpaceEventType,
   type Scene,
   SingleTileImageryProvider,
-  Transforms,
 } from 'cesium';
 import { useDOMImperativeHandle, type DOMImperativeFactory, type DOMProps } from 'expo/dom';
-import { useCallback, useEffect, useRef, type Ref, type RefObject } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, type Ref, type RefObject } from 'react';
 
-import { styles } from '@/components/Globe3D/Globe3D.style';
+import { liftStyle, styles } from '@/components/Globe3D/Globe3D.style';
 import { noradIdOf, type TrackedObject } from '@/data/trackedObject';
 import { Colors } from '@/designSystem/abstracts/colors';
 import { CesiumConverter, type CesiumMarker } from '@/orbit/cesiumConverter';
@@ -62,7 +62,8 @@ type CameraFlight = Parameters<Camera['flyTo']>[0];
 type ViewHolder = RefObject<CameraFlight | null>;
 
 const ZOOM_RATIO = 0.5;
-const ZOOM_SECONDS = 0.4;
+const ZOOM_MIN_DISTANCE = 300_000;
+const ZOOM_MAX_DISTANCE = 40_000_000;
 const FOCUS_HEIGHT = 3_000_000;
 const USER_PIN = 'userPosition';
 const PIN_SIZE = 12;
@@ -75,6 +76,12 @@ const ZOOM_SENSITIVITY = 0.01;
 const FLIGHT_DISTANCE = 2_500_000;
 const FLIGHT_SHIFT_RATIO = 0.15;
 const FLIGHT_OFFSET = new Cartesian3(0, -FLIGHT_DISTANCE * FLIGHT_SHIFT_RATIO, FLIGHT_DISTANCE);
+const FOCUS_VIEW = new HeadingPitchRange(
+  0,
+  -Math.atan2(1, FLIGHT_SHIFT_RATIO),
+  FLIGHT_DISTANCE * Math.hypot(1, FLIGHT_SHIFT_RATIO),
+);
+const FOCUS_TARGET = 'focusTarget';
 const ORBIT_WIDTH = 2;
 const FOCUS_FADE_MS = 900;
 const NIGHT_TEXTURE = `${process.env.EXPO_BASE_URL}textures/earthNight.jpg`;
@@ -89,9 +96,11 @@ export default function Globe3D({ ref, objects, selectedId, onSelect }: Globe3DP
   const orbitHolder = useRef<PolylineCollection>(null);
   const homeHolder = useRef<CameraFlight>(null);
   const focusHolder = useRef<FocusState>({ progress: 1 });
+  const drawnAtHolder = useRef(new Date());
+  const creditHolder = useRef<HTMLDivElement>(null);
   const mountRef = useCallback(
     (container: HTMLDivElement) =>
-      mountGlobe(container, widgetHolder, markersHolder, orbitHolder, focusHolder),
+      mountGlobe(container, creditHolder, widgetHolder, markersHolder, orbitHolder, focusHolder),
     [],
   );
   useDOMImperativeHandle(
@@ -99,50 +108,67 @@ export default function Globe3D({ ref, objects, selectedId, onSelect }: Globe3DP
     () => createCamera(widgetHolder) as DOMImperativeFactory,
     [],
   );
-  useEffect(() => {
+  const dataKey = objects.map(({ record }) => record.NORAD_CAT_ID + record.EPOCH).join();
+  const drawObjects = useEffectEvent(() => {
     const scene = widgetHolder.current?.scene;
     const markers = markersHolder.current;
     if (!scene || !markers) return;
-    const positions = new OrbitCalculator().geodeticPositions(objects, new Date());
+    drawnAtHolder.current = new Date();
+    const positions = new OrbitCalculator().geodeticPositions(objects, drawnAtHolder.current);
     renderMarkers(markers, new CesiumConverter().markerBatch(positions));
     paintMarkers(scene, markers, focusHolder.current);
-  }, [objects]);
-  useEffect(() => {
+  });
+  useEffect(() => drawObjects(), [dataKey]);
+  const focusObject = useEffectEvent(() => {
     const widget = widgetHolder.current;
     const orbit = orbitHolder.current;
     const markers = markersHolder.current;
     if (!widget || !orbit || !markers) return;
     const tracked = objects.find((candidate) => noradIdOf(candidate) === selectedId);
     const focus = focusHolder.current;
-    shiftFocus(focus, orbit, tracked);
-    aimCamera(widget.camera, homeHolder, tracked);
+    shiftFocus(focus, orbit, drawnAtHolder.current, tracked);
+    aimCamera(widget, homeHolder, drawnAtHolder.current, tracked);
     return playFocus(
       (progress) => paintFocus(widget.scene, markers, orbit, focus, progress),
       focus.progress,
     );
-  }, [objects, selectedId]);
+  });
+  useEffect(() => focusObject(), [selectedId]);
   useEffect(() => {
     const widget = widgetHolder.current;
     if (!widget) return;
     return listenPicks(widget, onSelect);
   }, [onSelect]);
-  return <div ref={mountRef} style={styles.globe} />;
+  return (
+    <>
+      <div ref={creditHolder} style={styles.credits} />
+      <div
+        ref={mountRef}
+        style={{ ...styles.globe, ...liftStyle(selectedId !== null) }}
+      />
+    </>
+  );
 }
 
 function mountGlobe(
   container: HTMLDivElement,
+  creditHolder: RefObject<HTMLDivElement | null>,
   widgetHolder: WidgetHolder,
   markersHolder: MarkersHolder,
   orbitHolder: OrbitHolder,
   focusHolder: FocusHolder,
 ) {
   const widget = new CesiumWidget(container, {
+    creditContainer: creditHolder.current ?? undefined,
     baseLayer: ImageryLayer.fromProviderAsync(SingleTileImageryProvider.fromUrl(NIGHT_TEXTURE)),
     skyBox: false,
     skyAtmosphere: false,
     requestRenderMode: true,
+    msaaSamples: 1,
   });
   widget.scene.backgroundColor = Color.fromCssColorString(Colors.backgroundDarker);
+  widget.scene.globe.showGroundAtmosphere = false;
+  widget.scene.fog.enabled = false;
   widgetHolder.current = widget;
   const markers = widget.scene.primitives.add(new BillboardCollection());
   markersHolder.current = markers;
@@ -209,8 +235,13 @@ function isFocusMarker(focus: FocusState, noradId: number) {
   return noradId === focus.coming?.noradId || noradId === focus.leaving?.noradId;
 }
 
-function shiftFocus(focus: FocusState, orbit: PolylineCollection, tracked?: TrackedObject) {
-  const layer = tracked && focusLayer(orbit, tracked);
+function shiftFocus(
+  focus: FocusState,
+  orbit: PolylineCollection,
+  date: Date,
+  tracked?: TrackedObject,
+) {
+  const layer = tracked && focusLayer(orbit, tracked, date);
   if (layer?.noradId === focus.coming?.noradId) {
     removeLayer(orbit, focus.coming);
     focus.coming = layer;
@@ -222,8 +253,8 @@ function shiftFocus(focus: FocusState, orbit: PolylineCollection, tracked?: Trac
   focus.progress = 0;
 }
 
-function focusLayer(orbit: PolylineCollection, tracked: TrackedObject): FocusLayer {
-  const path = new OrbitCalculator().orbitPath(tracked, new Date());
+function focusLayer(orbit: PolylineCollection, tracked: TrackedObject, date: Date): FocusLayer {
+  const path = new OrbitCalculator().orbitPath(tracked, date);
   const line = new CesiumConverter().orbitLine(tracked.kind, path);
   const polyline = orbit.add({
     positions: line.positions,
@@ -274,31 +305,36 @@ function dropLeaving(orbit: PolylineCollection, focus: FocusState) {
   focus.leaving = undefined;
 }
 
-function aimCamera(camera: Camera, homeHolder: ViewHolder, tracked?: TrackedObject) {
+function aimCamera(
+  widget: CesiumWidget,
+  homeHolder: ViewHolder,
+  date: Date,
+  tracked?: TrackedObject,
+) {
+  widget.trackedEntity = undefined;
+  widget.entities.removeById(FOCUS_TARGET);
   if (tracked) {
-    homeHolder.current ??= cameraView(camera);
-    flyToObject(camera, tracked);
+    homeHolder.current ??= cameraView(widget.camera);
+    trackObject(widget, tracked, date);
     return;
   }
-  if (homeHolder.current) flyCamera(camera, homeHolder.current, Matrix4.IDENTITY);
+  if (homeHolder.current) widget.camera.flyTo(homeHolder.current);
   homeHolder.current = null;
 }
 
-function flyToObject(camera: Camera, tracked: TrackedObject) {
-  const positions = new OrbitCalculator().geodeticPositions([tracked], new Date());
+function trackObject(widget: CesiumWidget, tracked: TrackedObject, date: Date) {
+  const positions = new OrbitCalculator().geodeticPositions([tracked], date);
   const [marker] = new CesiumConverter().markerBatch(positions);
   if (!marker) return;
-  const frame = Transforms.eastNorthUpToFixedFrame(marker.position);
-  const flight = {
-    destination: Matrix4.multiplyByPoint(frame, FLIGHT_OFFSET, new Cartesian3()),
-    orientation: { heading: 0, pitch: -CesiumMath.PI_OVER_TWO, roll: 0 },
-  };
-  flyCamera(camera, flight, frame);
-}
-
-function flyCamera(camera: Camera, flight: CameraFlight, endFrame: Matrix4) {
-  camera.lookAtTransform(Matrix4.IDENTITY);
-  camera.flyTo({ ...flight, complete: () => camera.lookAtTransform(endFrame) });
+  const target = widget.entities.add({
+    id: FOCUS_TARGET,
+    position: marker.position,
+    viewFrom: FLIGHT_OFFSET,
+    point: { pixelSize: 1, color: Color.TRANSPARENT },
+  });
+  widget.flyTo(target, { offset: FOCUS_VIEW }).then((landed) => {
+    if (landed) widget.trackedEntity = target;
+  });
 }
 
 function cameraView(camera: Camera): CameraFlight {
@@ -337,31 +373,28 @@ function createCamera(widgetHolder: WidgetHolder): GlobeCamera {
 }
 
 function zoomCamera(widgetHolder: WidgetHolder, ratio: number) {
-  const camera = widgetHolder.current?.camera;
-  if (!camera) return;
-  const offset = Cartesian3.multiplyByScalar(zoomVector(camera), ratio, new Cartesian3());
-  const flight = {
-    ...cameraView(camera),
-    destination: Cartesian3.add(camera.positionWC, offset, new Cartesian3()),
-    duration: ZOOM_SECONDS,
-  };
-  flyCamera(camera, flight, Matrix4.clone(camera.transform));
+  const widget = widgetHolder.current;
+  if (!widget) return;
+  const distance = targetDistance(widget.camera);
+  const nextDistance = CesiumMath.clamp(
+    distance * (1 - ratio),
+    ZOOM_MIN_DISTANCE,
+    ZOOM_MAX_DISTANCE,
+  );
+  widget.camera.zoomIn(distance - nextDistance);
+  widget.scene.requestRender();
 }
 
-function zoomVector(camera: Camera) {
-  if (Matrix4.equals(camera.transform, Matrix4.IDENTITY)) {
-    const height = camera.positionCartographic.height;
-    return Cartesian3.multiplyByScalar(camera.directionWC, height, new Cartesian3());
-  }
-  const toTarget = Cartesian3.negate(camera.position, new Cartesian3());
-  return Matrix4.multiplyByPointAsVector(camera.transform, toTarget, new Cartesian3());
+function targetDistance(camera: Camera) {
+  if (Matrix4.equals(camera.transform, Matrix4.IDENTITY)) return camera.positionCartographic.height;
+  return Cartesian3.magnitude(camera.position);
 }
 
 function focusCamera(widgetHolder: WidgetHolder, latitude: number, longitude: number) {
-  const camera = widgetHolder.current?.camera;
-  if (!camera) return;
-  const flight = { destination: Cartesian3.fromDegrees(longitude, latitude, FOCUS_HEIGHT) };
-  flyCamera(camera, flight, Matrix4.IDENTITY);
+  const widget = widgetHolder.current;
+  if (!widget) return;
+  widget.trackedEntity = undefined;
+  widget.camera.flyTo({ destination: Cartesian3.fromDegrees(longitude, latitude, FOCUS_HEIGHT) });
 }
 
 function pinUser(widgetHolder: WidgetHolder, latitude: number, longitude: number) {
@@ -375,6 +408,8 @@ function pinUser(widgetHolder: WidgetHolder, latitude: number, longitude: number
       color: Color.fromCssColorString(Colors.accentGreen),
       outlineColor: Color.fromCssColorString(Colors.titleWhite),
       outlineWidth: 2,
+      disableDepthTestDistance: Number.POSITIVE_INFINITY,
     },
   });
+  widgetHolder.current?.scene.requestRender();
 }
