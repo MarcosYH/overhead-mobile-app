@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { FlatList } from 'react-native';
 
 import { styles } from '@/components/satelliteList/satelliteList.style';
-import type { SatellitePass } from '@/context/satellitePasses';
+import type { SatellitePass } from '@/types/satellite';
 import { KindDot } from '@/designSystem/components/kindDot';
 import { ListRow } from '@/designSystem/components/listRow';
 import { StatusMessage } from '@/designSystem/components/statusMessage';

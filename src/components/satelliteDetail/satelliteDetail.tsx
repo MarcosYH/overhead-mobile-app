@@ -1,19 +1,11 @@
 import { ScrollView } from 'react-native';
 
 import { styles } from '@/components/satelliteDetail/satelliteDetail.style';
-import type { SatellitePass } from '@/context/satellitePasses';
 import { DataColumns } from '@/designSystem/components/dataColumns';
 import { InfoCard, type InfoRow } from '@/designSystem/components/infoCard';
 import { useClock } from '@/hooks/useClock';
-import type { Satellite } from '@/services/celestrak.service';
-import {
-  describePass,
-  describePosition,
-  PASS_ELEVATION_DEGREES,
-  predictSatellite,
-  type ObserverLocation,
-  type SatellitePassWindow,
-} from '@/utils/satellite-predictions';
+import type { ObserverLocation, Satellite, SatellitePass, SatellitePassWindow } from '@/types/satellite';
+import { describePass, describePosition, PASS_ELEVATION_DEGREES, predictSatellite } from '@/utils/satellite-predictions';
 import {
   formatAltitude,
   formatClock,

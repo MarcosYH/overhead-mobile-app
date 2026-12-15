@@ -1,8 +1,8 @@
-import type { SatellitePass } from '@/context/satellitePasses';
 import { FilterChips } from '@/designSystem/components/filterChips';
 import { FilterSection } from '@/designSystem/components/filterSection';
 import { FilterSheet } from '@/designSystem/components/filterSheet';
-import { kindChips, SATELLITE_ZONES, type SatelliteFilters as Filters } from '@/utils/satelliteFilters';
+import type { SatelliteFilters as Filters, SatellitePass } from '@/types/satellite';
+import { kindChips, SATELLITE_ZONES } from '@/utils/satelliteFilters';
 
 type SatelliteFiltersProps = {
   visible: boolean;
