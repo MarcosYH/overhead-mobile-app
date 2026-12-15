@@ -3,9 +3,9 @@ import { useFonts } from 'expo-font';
 import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
-import { TabBar } from '@/components/TabBar/TabBar';
+import { TabBar, TabBarHeight } from '@/components/TabBar/TabBar';
 import { TabBarItem } from '@/components/TabBarItem/TabBarItem';
 import { Colors } from '@/designSystem/abstracts/colors';
 import { FontFiles } from '@/designSystem/base/fonts';
@@ -17,6 +17,7 @@ SystemUI.setBackgroundColorAsync(Colors.backgroundDarker);
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(FontFiles);
   const [iconAssets, iconError] = useAssets(Object.values(IconFiles));
+  const [tabBarHeight, setTabBarHeight] = useState(0);
   const fontsReady = fontsLoaded || fontError !== null;
   const iconsReady = iconAssets !== undefined || iconError !== undefined;
   const ready = fontsReady && iconsReady;
@@ -26,9 +27,11 @@ export default function RootLayout() {
   if (!ready) return null;
   return (
     <Tabs>
-      <TabSlot />
+      <TabBarHeight value={tabBarHeight}>
+        <TabSlot />
+      </TabBarHeight>
       <TabList asChild>
-        <TabBar>
+        <TabBar onHeight={setTabBarHeight}>
           <TabTrigger name="globe" href="/" asChild>
             <TabBarItem label="Globe" icon="tabGlobe" />
           </TabTrigger>

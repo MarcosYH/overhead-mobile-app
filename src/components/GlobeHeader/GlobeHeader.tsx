@@ -6,7 +6,7 @@ import { Checkbox } from '@/designSystem/components/Checkbox/Checkbox';
 import { Dropdown } from '@/designSystem/components/Dropdown/Dropdown';
 import { Radio } from '@/designSystem/components/Radio/Radio';
 import type { ObjectFilters } from '@/hooks/useObjectFilters';
-import type { KindCounts } from '@/hooks/useTrackedObjects';
+import type { KindCounts } from '@/data/trackedObject';
 
 type GlobeHeaderProps = {
   counts: KindCounts;
@@ -44,7 +44,7 @@ export function GlobeHeader({ counts, filters }: GlobeHeaderProps) {
           />
         </View>
       </Dropdown>
-      <ObjectLegend counts={counts} />
+      <ObjectLegend counts={counts} kinds={kinds} />
     </View>
   );
 }

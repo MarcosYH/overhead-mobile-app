@@ -1,0 +1,45 @@
+import { Cartesian3, Color } from 'cesium';
+
+import { KindTones, type TrackedObjectKind } from '@/data/trackedObject';
+import { Colors } from '@/designSystem/abstracts/colors';
+import { MarkerImages } from '@/orbit/markerImages';
+import type { GeodeticPosition } from '@/orbit/orbitCalculator';
+
+export type CesiumMarker = {
+  id: number;
+  position: Cartesian3;
+  image: string;
+};
+
+export type CesiumLine = {
+  positions: Cartesian3[];
+  color: Color;
+};
+
+const METERS_PER_KILOMETER = 1000;
+
+export class CesiumConverter {
+  markerBatch(positions: GeodeticPosition[]): CesiumMarker[] {
+    return positions.map((geodetic) => ({
+      id: geodetic.noradId,
+      position: toCartesian(geodetic),
+      image: MarkerImages[geodetic.kind],
+    }));
+  }
+
+  orbitLine(kind: TrackedObjectKind, path: GeodeticPosition[]): CesiumLine {
+    return { positions: path.map(toCartesian), color: kindColor(kind) };
+  }
+}
+
+function toCartesian(geodetic: GeodeticPosition) {
+  return Cartesian3.fromDegrees(
+    geodetic.longitude,
+    geodetic.latitude,
+    geodetic.altitude * METERS_PER_KILOMETER,
+  );
+}
+
+function kindColor(kind: TrackedObjectKind) {
+  return Color.fromCssColorString(Colors[KindTones[kind]]);
+}

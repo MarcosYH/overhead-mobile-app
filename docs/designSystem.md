@@ -54,9 +54,9 @@ Texte uniquement via `Typography` (`variant`, `weight?`, `italic?`, `underline?`
 | --- | --- | --- |
 | `Typography` | tout texte | voir plus haut |
 | `RoundButton` | pilule blanche avec icône système (`expo-symbols`) | `symbol`, `label`, `onPress` |
-| `IconButton` | icône SVG cliquable sans fond | `icon`, `label`, `size`, `onPress` |
+| `IconButton` | icône SVG cliquable sans fond | `icon`, `label`, `size`, `onPress`, `hitSlop?` |
 | `LegendItem` | ligne de légende : nom, compteur, pastille | `label`, `count`, `tone` |
-| `Dropdown` | bouton + panneau sous le bouton, un tap ouvre/ferme | `label`, `icon`, `children` |
+| `Dropdown` | bouton + panneau sous le bouton (dans une modale transparente), un tap sur le bouton ouvre, un tap à côté ferme | `label`, `icon`, `children` |
 | `Checkbox` | case à cocher avec libellé (rôle `checkbox`) | `label`, `selected`, `onPress` |
 | `Radio` | bouton radio avec libellé (rôle `radio`) ; groupe dans une `View` `radiogroup` | `label`, `selected`, `onPress` |
 
