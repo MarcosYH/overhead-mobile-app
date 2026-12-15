@@ -44,7 +44,7 @@ export function GlobeHeader({ counts, filters }: GlobeHeaderProps) {
           />
         </View>
       </Dropdown>
-      <ObjectLegend counts={counts} />
+      <ObjectLegend counts={counts} kinds={kinds} />
     </View>
   );
 }

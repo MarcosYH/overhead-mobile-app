@@ -1,3 +1,4 @@
+import close from '@/assets/icons/close.svg';
 import filter from '@/assets/icons/filter.svg';
 import locate from '@/assets/icons/locate.svg';
 import tabGlobe from '@/assets/icons/tabGlobe.svg';
@@ -8,6 +9,7 @@ import tabProfile from '@/assets/icons/tabProfile.svg';
 export type IconName = keyof typeof IconFiles;
 
 export const IconFiles = {
+  close,
   filter,
   locate,
   tabGlobe,

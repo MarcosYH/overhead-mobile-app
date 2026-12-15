@@ -10,11 +10,17 @@ type IconButtonProps = {
   label: string;
   size: IconSize;
   onPress: () => void;
+  hitSlop?: number;
 };
 
-export function IconButton({ icon, label, size, onPress }: IconButtonProps) {
+export function IconButton({ icon, label, size, onPress, hitSlop }: IconButtonProps) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={hitSlop}
+      onPress={onPress}
+    >
       <Image source={IconFiles[icon]} style={iconFrame(size)} />
     </Pressable>
   );
