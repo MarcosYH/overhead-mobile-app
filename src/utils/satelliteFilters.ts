@@ -1,4 +1,4 @@
-import type { ChipOption } from '@/designSystem/components/filterChips';
+import type { ChipOption } from '@/designSystem/components/FilterChips/FilterChips';
 import type { KindFilter, SatelliteFilters, SatellitePass, SatelliteZone } from '@/types/satellite';
 import { PASS_ELEVATION_DEGREES } from '@/utils/satellite-predictions';
 import { SATELLITE_KINDS } from '@/utils/satelliteKinds';
