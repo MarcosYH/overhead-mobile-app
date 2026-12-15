@@ -5,7 +5,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Spacing } from '@/designSystem/abstracts/layout';
 import { IconFiles, type IconName } from '@/designSystem/base/icons';
 import { styles } from '@/designSystem/components/Dropdown/Dropdown.style';
-import { Typography } from '@/designSystem/components/typography';
+import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type DropdownProps = PropsWithChildren<{
   label: string;
