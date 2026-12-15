@@ -3,8 +3,8 @@ import { ScrollView } from 'react-native';
 
 import { styles } from '@/components/profileContent/profileContent.style';
 import { ProfileHeader } from '@/components/profileHeader/profileHeader';
-import { CREDITS } from '@/data/credits';
-import { PROFILE_SECTIONS } from '@/data/profileSections';
+import { CREDITS } from '@/constants/credits';
+import { PROFILE_SECTIONS } from '@/constants/profileSections';
 import { ListRow } from '@/designSystem/components/ListRow/ListRow';
 import { TextSection } from '@/designSystem/components/TextSection/TextSection';
 import { useCurrentPlace } from '@/hooks/useCurrentPlace';
