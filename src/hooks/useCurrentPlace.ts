@@ -2,12 +2,7 @@ import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-export type CurrentPlace = {
-  name: string | null;
-  latitude: number;
-  longitude: number;
-  altitude: number | null;
-};
+import type { CurrentPlace } from '@/types/place';
 
 type PlaceState = {
   place: CurrentPlace | null;

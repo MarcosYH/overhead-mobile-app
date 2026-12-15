@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { fetchUpcomingLaunches, type Launch } from '@/services/launchLibrary.service';
+import { fetchUpcomingLaunches } from '@/services/launchLibrary.service';
+import type { Launch } from '@/types/launch';
 
 type LaunchesState = {
   launches: Launch[];
