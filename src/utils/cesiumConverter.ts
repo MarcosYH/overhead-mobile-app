@@ -1,9 +1,9 @@
 import { Cartesian3, Color } from 'cesium';
 
-import { KindTones, type TrackedObjectKind } from '@/data/trackedObject';
+import { KindTones, type TrackedObjectKind } from '@/services/globeObjects.service';
 import { Colors } from '@/designSystem/abstracts/colors';
-import { MarkerImages } from '@/orbit/markerImages';
-import type { GeodeticPosition } from '@/orbit/orbitCalculator';
+import { MarkerImages } from '@/utils/markerImages';
+import type { GeodeticPosition } from '@/utils/orbitCalculator';
 
 export type CesiumMarker = {
   id: number;

@@ -2,7 +2,8 @@ import { View } from 'react-native';
 
 import { LegendItem } from '@/designSystem/components/LegendItem/LegendItem';
 import { styles } from '@/components/ObjectLegend/ObjectLegend.style';
-import { KindTones, type KindCounts, type KindSelection } from '@/data/trackedObject';
+import { KindTones } from '@/services/globeObjects.service';
+import type { KindCounts, KindSelection } from '@/hooks/useObjectFilters';
 
 type ObjectLegendProps = {
   counts: KindCounts;

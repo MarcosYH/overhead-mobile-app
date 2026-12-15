@@ -25,10 +25,10 @@ import { useDOMImperativeHandle, type DOMImperativeFactory, type DOMProps } from
 import { useCallback, useEffect, useEffectEvent, useRef, type Ref, type RefObject } from 'react';
 
 import { liftStyle, styles } from '@/components/Globe3D/Globe3D.style';
-import { noradIdOf, type TrackedObject } from '@/data/trackedObject';
+import { noradIdOf, type TrackedObject } from '@/services/globeObjects.service';
 import { Colors } from '@/designSystem/abstracts/colors';
-import { CesiumConverter, type CesiumMarker } from '@/orbit/cesiumConverter';
-import { OrbitCalculator } from '@/orbit/orbitCalculator';
+import { CesiumConverter, type CesiumMarker } from '@/utils/cesiumConverter';
+import { OrbitCalculator } from '@/utils/orbitCalculator';
 
 export type GlobeCamera = {
   zoomIn(): void;

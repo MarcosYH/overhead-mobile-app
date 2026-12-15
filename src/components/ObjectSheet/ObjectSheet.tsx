@@ -2,11 +2,11 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { sheetGradient, styles } from '@/components/ObjectSheet/ObjectSheet.style';
-import { KindTones, type TrackedObject } from '@/data/trackedObject';
+import { KindTones, type TrackedObject } from '@/services/globeObjects.service';
 import { TabBarSize } from '@/designSystem/abstracts/layout';
 import { IconButton } from '@/designSystem/components/IconButton/IconButton';
 import { Typography } from '@/designSystem/components/Typography/Typography';
-import type { ObjectMotion } from '@/orbit/orbitCalculator';
+import type { ObjectMotion } from '@/utils/orbitCalculator';
 
 type ObjectSheetProps = {
   tracked: TrackedObject;

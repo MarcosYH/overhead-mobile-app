@@ -5,7 +5,7 @@ import { globeHost } from '@/components/Globe3D/Globe3D.style';
 import { GlobeHeader } from '@/components/GlobeHeader/GlobeHeader';
 import { MapControls } from '@/components/MapControls/MapControls';
 import { ObjectSheet } from '@/components/ObjectSheet/ObjectSheet';
-import { countByKind } from '@/data/trackedObject';
+import { countByKind } from '@/hooks/useObjectFilters';
 import { useGlobeCamera } from '@/hooks/useGlobeCamera';
 import { useGlobeSelection } from '@/hooks/useGlobeSelection';
 import { useVisibleObjects } from '@/hooks/useVisibleObjects';

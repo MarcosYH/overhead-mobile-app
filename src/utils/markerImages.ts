@@ -1,4 +1,4 @@
-import { KindTones, type TrackedObjectKind } from '@/data/trackedObject';
+import { KindTones, type TrackedObjectKind } from '@/services/globeObjects.service';
 import { Colors } from '@/designSystem/abstracts/colors';
 
 const IMAGE_PIXELS = 64;

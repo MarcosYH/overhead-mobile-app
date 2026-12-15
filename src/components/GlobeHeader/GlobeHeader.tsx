@@ -5,8 +5,7 @@ import { ObjectLegend } from '@/components/ObjectLegend/ObjectLegend';
 import { Checkbox } from '@/designSystem/components/Checkbox/Checkbox';
 import { Dropdown } from '@/designSystem/components/Dropdown/Dropdown';
 import { Radio } from '@/designSystem/components/Radio/Radio';
-import type { ObjectFilters } from '@/hooks/useObjectFilters';
-import type { KindCounts } from '@/data/trackedObject';
+import type { KindCounts, ObjectFilters } from '@/hooks/useObjectFilters';
 
 type GlobeHeaderProps = {
   counts: KindCounts;

@@ -1,17 +1,16 @@
 import { useState } from 'react';
 
-import {
-  filterByKinds,
-  type KindSelection,
-  type TrackedObject,
-  type TrackedObjectKind,
-} from '@/data/trackedObject';
+import type { TrackedObject, TrackedObjectKind } from '@/services/globeObjects.service';
 import { useUserPosition } from '@/hooks/useUserPosition';
-import { OrbitCalculator, type Observer } from '@/orbit/orbitCalculator';
+import { OrbitCalculator, type Observer } from '@/utils/orbitCalculator';
 
 export type ObjectScope = 'nearby' | 'lowOrbit' | 'everything';
 export type ObjectFilters = ReturnType<typeof useObjectFilters>;
 type FilterCriteria = Pick<ObjectFilters, 'kinds' | 'scope' | 'observer'>;
+
+export type KindSelection = Record<TrackedObjectKind, boolean>;
+
+export type KindCounts = Record<TrackedObjectKind, number>;
 
 export function useObjectFilters() {
   const [kinds, setKinds] = useState<KindSelection>({
@@ -45,4 +44,15 @@ export function filterObjects(
   if (scope === 'nearby' && observer)
     return calculator.overheadObjects(shown, observer, new Date());
   return shown;
+}
+
+export function filterByKinds(objects: TrackedObject[], kinds: KindSelection) {
+  return objects.filter((tracked) => kinds[tracked.kind]);
+}
+
+export function countByKind(objects: TrackedObject[]): KindCounts {
+  return objects.reduce<KindCounts>(
+    (counts, tracked) => ({ ...counts, [tracked.kind]: counts[tracked.kind] + 1 }),
+    { plane: 0, satellite: 0, debris: 0 },
+  );
 }

@@ -1,5 +1,5 @@
 import satellitesMock from '@/data/mocks/satellitesMock.json';
-import type { TrackedObject } from '@/data/trackedObject';
+import type { TrackedObject } from '@/services/globeObjects.service';
 import type { Satellite, SatelliteGroup } from '@/types/satellite';
 import { parseSatellites } from '@/utils/satelliteParser';
 
