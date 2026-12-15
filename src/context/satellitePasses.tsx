@@ -2,8 +2,16 @@ import * as Location from 'expo-location';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
 import { fetchSatellites } from '@/services/celestrak.service';
-import type { ObserverLocation, Satellite, SatelliteKind, SatellitePass, SatellitePrediction } from '@/types/satellite';
+import type {
+  ObserverLocation,
+  Satellite,
+  SatelliteGroup,
+  SatelliteKind,
+  SatellitePass,
+  SatellitePrediction,
+} from '@/types/satellite';
 import { PASS_ELEVATION_DEGREES, predictSatellite } from '@/utils/satellite-predictions';
+import { mockSatellites, USE_SATELLITES_MOCK } from '@/utils/satelliteMock';
 import { SATELLITE_KINDS } from '@/utils/satelliteKinds';
 
 type PassesState = {
@@ -75,9 +83,7 @@ async function loadPasses(isActive: () => boolean) {
   }
 
   const [groups, location] = await Promise.all([
-    Promise.all(SATELLITE_KINDS.map(({ group }) => fetchSatellites(group))).catch(() => {
-      throw new Error('Impossible de charger les satellites.');
-    }),
+    Promise.all(SATELLITE_KINDS.map(({ group }) => loadSatellites(group))),
     Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
   ]);
   const observer = {
@@ -98,6 +104,11 @@ async function loadPasses(isActive: () => boolean) {
   }
 
   return { passes: passes.sort(byNextPass), observer, calculatedAt };
+}
+
+function loadSatellites(group: SatelliteGroup) {
+  if (USE_SATELLITES_MOCK) return Promise.resolve(mockSatellites(group));
+  return fetchSatellites(group).catch(() => mockSatellites(group));
 }
 
 function uniqueObjects(groups: Satellite[][]) {
