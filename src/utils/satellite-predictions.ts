@@ -10,35 +10,13 @@ import {
   type SatRec,
 } from 'satellite.js';
 
-import type { Satellite } from '@/services/celestrak.service';
-
-export type ObserverLocation = {
-  latitude: number;
-  longitude: number;
-  altitudeMeters?: number | null;
-};
-
-export type SatellitePrediction = {
-  altitudeKm: number | null;
-  elevation: number | null;
-  nextPassAt: number | null;
-  error?: string;
-};
-
-export type SatellitePosition = {
-  altitudeKm: number;
-  speedKmS: number;
-  latitude: number;
-  longitude: number;
-  elevation: number;
-  azimuth: number;
-};
-
-export type SatellitePassWindow = {
-  start: number;
-  end: number;
-  maxElevation: number;
-};
+import type {
+  ObserverLocation,
+  Satellite,
+  SatellitePassWindow,
+  SatellitePosition,
+  SatellitePrediction,
+} from '@/types/satellite';
 
 export const PASS_ELEVATION_DEGREES = 10;
 

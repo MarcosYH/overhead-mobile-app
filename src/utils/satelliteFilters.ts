@@ -1,21 +1,13 @@
-import type { SatellitePass } from '@/context/satellitePasses';
 import type { ChipOption } from '@/designSystem/components/filterChips';
+import type { KindFilter, SatelliteFilters, SatellitePass, SatelliteZone } from '@/types/satellite';
 import { PASS_ELEVATION_DEGREES } from '@/utils/satellite-predictions';
-import { SATELLITE_KINDS, type SatelliteKind } from '@/utils/satelliteKinds';
-
-export type SatelliteZone = (typeof SATELLITE_ZONES)[number]['value'];
-export type KindFilter = SatelliteKind | 'all';
-
-export type SatelliteFilters = {
-  kind: KindFilter;
-  zone: SatelliteZone;
-};
+import { SATELLITE_KINDS } from '@/utils/satelliteKinds';
 
 export const SATELLITE_ZONES = [
   { value: 'all', label: 'Tout' },
   { value: 'nearby', label: 'Autour de moi' },
   { value: 'lowOrbit', label: 'Orbites basses' },
-] as const;
+] as const satisfies readonly { value: SatelliteZone; label: string }[];
 
 export const DEFAULT_FILTERS: SatelliteFilters = { kind: 'all', zone: 'all' };
 
