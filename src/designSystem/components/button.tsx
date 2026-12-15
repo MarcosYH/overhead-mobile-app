@@ -6,15 +6,16 @@ import { Typography } from '@/designSystem/components/typography';
 type ButtonProps = {
   label: string;
   onPress: () => void;
+  primary?: boolean;
 };
 
-export function Button({ label, onPress }: ButtonProps) {
+export function Button({ label, onPress, primary = false }: ButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-      <Typography variant="label" color="titleWhite">
+      style={({ pressed }) => [styles.button, primary && styles.primary, pressed && styles.pressed]}>
+      <Typography variant="label" color={primary ? 'backgroundDarker' : 'titleWhite'}>
         {label}
       </Typography>
     </Pressable>
