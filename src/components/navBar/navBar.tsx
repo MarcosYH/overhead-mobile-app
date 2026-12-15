@@ -6,7 +6,7 @@ import { styles } from '@/components/navBar/navBar.style';
 import { Icon, type IconName } from '@/designSystem/components/icon';
 import { Typography } from '@/designSystem/components/typography';
 
-type TabButtonProps = TabTriggerSlotProps & { icon: IconName; label: string };
+type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & { icon: IconName; label: string };
 
 export function TabNavigator() {
   return (
