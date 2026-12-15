@@ -18,4 +18,5 @@ export const Colors = {
   surfaceRaised: '#232A45',
   border: 'rgba(200, 218, 254, 0.18)',
   overlay: 'rgba(0, 0, 0, 0.6)',
+  imageShade: 'rgba(23, 28, 48, 0.72)',
 } as const;

@@ -34,3 +34,5 @@ export const AvatarSize = 110;
 export const ProfileLogoSize = { width: 88, height: 60 } as const;
 
 export const HandleSize = { width: 40, height: 4 } as const;
+
+export const ImageSizes = { thumbnail: 48, hero: 220, map: 180 } as const;
