@@ -12,6 +12,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: Spacing.medium,
     paddingVertical: Spacing.small,
     borderRadius: Radius.full,
+    backgroundColor: Colors.backgroundDarkerGlass,
   },
   icon: {
     width: IconSizes.small,
@@ -29,6 +30,6 @@ export const styles = StyleSheet.create({
     paddingHorizontal: Spacing.medium,
     paddingVertical: Spacing.small,
     borderRadius: Radius.large,
-    backgroundColor: Colors.backgroundSecond,
+    backgroundColor: Colors.backgroundDarker,
   },
 });
