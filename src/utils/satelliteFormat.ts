@@ -1,4 +1,5 @@
-import { PASS_ELEVATION_DEGREES, type SatellitePrediction } from '@/utils/satellite-predictions';
+import type { SatellitePrediction } from '@/types/satellite';
+import { PASS_ELEVATION_DEGREES } from '@/utils/satellite-predictions';
 
 export function formatSummary(prediction: SatellitePrediction, now: number) {
   return prediction.error
@@ -23,6 +24,12 @@ export function formatNumber(value: number, digits = 0) {
 
 export function formatDegrees(value: number, digits = 1) {
   return `${formatNumber(value, digits)}°`;
+}
+
+export function formatCoordinates(latitude: number, longitude: number) {
+  const north = `${formatDegrees(Math.abs(latitude), 2)} ${latitude >= 0 ? 'N' : 'S'}`;
+  const east = `${formatDegrees(Math.abs(longitude), 2)} ${longitude >= 0 ? 'E' : 'O'}`;
+  return `${north} · ${east}`;
 }
 
 export function formatClock(timestamp: number) {
