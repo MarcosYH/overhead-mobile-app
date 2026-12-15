@@ -1,4 +1,4 @@
-import type { ChipOption } from '@/designSystem/components/filterChips';
+import type { ChipOption } from '@/designSystem/components/FilterChips/FilterChips';
 import type { Launch, LaunchFilters, LaunchPeriod } from '@/types/launch';
 
 export const LAUNCH_PERIODS = [
