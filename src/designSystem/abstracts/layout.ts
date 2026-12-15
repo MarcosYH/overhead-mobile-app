@@ -37,6 +37,8 @@ export const Layers = {
   floating: { zIndex: 3, elevation: 3 },
 } as const;
 
+export const TabBarSize = 80;
+
 export const AvatarSize = 110;
 
 export const ProfileLogoSize = { width: 88, height: 60 } as const;

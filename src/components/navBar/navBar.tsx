@@ -1,30 +1,35 @@
+import { usePathname } from 'expo-router';
 import { TabList, TabSlot, Tabs, TabTrigger, type TabListProps, type TabTriggerSlotProps } from 'expo-router/ui';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { styles } from '@/components/navBar/navBar.style';
+import { TabBarSize } from '@/designSystem/abstracts/layout';
 import { Icon, type IconName } from '@/designSystem/components/Icon/Icon';
 import { Typography } from '@/designSystem/components/Typography/Typography';
 
 type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & { icon: IconName; label: string };
 
+type TabBarProps = TabListProps & { onTop: boolean };
+
 export function TabNavigator() {
+  const onTop = usePathname() === '/';
   return (
     <Tabs>
       <TabSlot style={styles.slot} />
       <TabList asChild>
-        <TabBar>
+        <TabBar onTop={onTop}>
           <TabTrigger name="globe" href="/" asChild>
-            <TabButton icon="globe" label="Globe" />
+            <TabButton icon="tabGlobe" label="Globe" />
           </TabTrigger>
           <TabTrigger name="auDessus" href="/auDessus" asChild>
-            <TabButton icon="list" label="Au-dessus" />
+            <TabButton icon="tabOverhead" label="Au-dessus" />
           </TabTrigger>
           <TabTrigger name="lancements" href="/lancements" asChild>
-            <TabButton icon="rocket" label="Lancements" />
+            <TabButton icon="tabLaunches" label="Lancements" />
           </TabTrigger>
           <TabTrigger name="profil" href="/profil" asChild>
-            <TabButton icon="profile" label="Profil" />
+            <TabButton icon="tabProfile" label="Profil" />
           </TabTrigger>
         </TabBar>
       </TabList>
@@ -32,10 +37,16 @@ export function TabNavigator() {
   );
 }
 
-function TabBar({ children, ...props }: TabListProps) {
+function TabBar({ children, onTop, ...props }: TabBarProps) {
   const insets = useSafeAreaInsets();
   return (
-    <View {...props} style={[styles.footer, { paddingBottom: insets.bottom }]}>
+    <View
+      {...props}
+      style={[
+        styles.footer,
+        onTop ? styles.onTop : styles.fixed,
+        { height: TabBarSize + insets.bottom, paddingBottom: insets.bottom },
+      ]}>
       <View style={styles.bar}>{children}</View>
     </View>
   );
@@ -50,7 +61,7 @@ function TabButton({ icon, label, isFocused, ...props }: TabButtonProps) {
       accessibilityState={{ selected: isFocused }}
       style={[styles.tab, isFocused && styles.tabFocused]}>
       <Icon name={icon} size="large" color={color} />
-      <Typography variant="caption" weight="medium" color={color} numberOfLines={1}>
+      <Typography variant="caption" color={color} numberOfLines={1}>
         {label}
       </Typography>
     </Pressable>

@@ -24,9 +24,9 @@ const IconFiles = {
   chevron: require('@/assets/icons/chevron.svg'),
   close: require('@/assets/icons/close.svg'),
   filters: require('@/assets/icons/filters.svg'),
-  globe: require('@/assets/icons/globe.svg'),
   launch: require('@/assets/icons/launch.svg'),
-  list: require('@/assets/icons/list.svg'),
-  profile: require('@/assets/icons/profile.svg'),
-  rocket: require('@/assets/icons/rocket.svg'),
+  tabGlobe: require('@/assets/icons/tabGlobe.svg'),
+  tabLaunches: require('@/assets/icons/tabLaunches.svg'),
+  tabOverhead: require('@/assets/icons/tabOverhead.svg'),
+  tabProfile: require('@/assets/icons/tabProfile.svg'),
 } as const;

@@ -1,10 +1,9 @@
-import { use } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { sheetGradient, styles } from '@/components/ObjectSheet/ObjectSheet.style';
-import { TabBarHeight } from '@/components/TabBar/TabBar';
 import { KindTones, type TrackedObject } from '@/data/trackedObject';
-import { Spacing } from '@/designSystem/abstracts/layout';
+import { Spacing, TabBarSize } from '@/designSystem/abstracts/layout';
 import { IconButton } from '@/designSystem/components/IconButton/IconButton';
 import { Typography } from '@/designSystem/components/Typography/Typography';
 import type { ObjectMotion } from '@/orbit/orbitCalculator';
@@ -27,9 +26,9 @@ const OneDecimal = new Intl.NumberFormat('fr-FR', {
 });
 
 export function ObjectSheet({ tracked, motion, onClose }: ObjectSheetProps) {
-  const tabBarHeight = use(TabBarHeight);
+  const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.sheet, sheetGradient(KindTones[tracked.kind]), { bottom: tabBarHeight }]}>
+    <View style={[styles.sheet, sheetGradient(KindTones[tracked.kind]), { bottom: TabBarSize + insets.bottom }]}>
       <View style={styles.line}>
         <Typography variant="cardTitle" color="titleWhite" style={styles.fill}>
           {tracked.record.OBJECT_NAME}
