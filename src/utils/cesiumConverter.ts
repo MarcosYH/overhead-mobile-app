@@ -2,7 +2,6 @@ import { Cartesian3, Color } from 'cesium';
 
 import { KindTones, type TrackedObjectKind } from '@/services/globeObjects.service';
 import { Colors } from '@/designSystem/abstracts/colors';
-import { MarkerImages } from '@/utils/markerImages';
 import type { GeodeticPosition } from '@/utils/orbitCalculator';
 
 export type CesiumMarker = {
@@ -18,12 +17,14 @@ export type CesiumLine = {
 
 const METERS_PER_KILOMETER = 1000;
 
+const MARKERS_URL = `${process.env.EXPO_BASE_URL}markers/`;
+
 export class CesiumConverter {
   markerBatch(positions: GeodeticPosition[]): CesiumMarker[] {
     return positions.map((geodetic) => ({
       id: geodetic.noradId,
       position: toCartesian(geodetic),
-      image: MarkerImages[geodetic.kind],
+      image: `${MARKERS_URL}${geodetic.kind}.svg`,
     }));
   }
 
