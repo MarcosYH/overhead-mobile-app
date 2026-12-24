@@ -42,6 +42,7 @@ export type ObjectMotion = {
   speed: number;
 };
 
+const NEARBY_MIN_ELEVATION = degreesToRadians(10);
 const PATH_SAMPLES = 120;
 const WINDOW_SAMPLES_PER_ORBIT = 16;
 const MINUTES_PER_DAY = 1440;
@@ -131,7 +132,7 @@ function isAboveHorizon(
   site: GeodeticLocation,
 ) {
   const state = propagateObject(tracked, date);
-  return !!state && ecfToLookAngles(site, eciToEcf(state.position, siderealTime)).elevation > 0;
+  return !!state && ecfToLookAngles(site, eciToEcf(state.position, siderealTime)).elevation > NEARBY_MIN_ELEVATION;
 }
 
 function propagateObject(tracked: TrackedObject, date: Date) {
