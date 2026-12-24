@@ -52,11 +52,6 @@ const PROPAGATION_OPTIONS: PropagateOptions = { communityDecayCheckEnabled: true
 const satrecCache = new WeakMap<OMMJsonObject, SatRec>();
 
 export class OrbitCalculator {
-  geodeticPositions(objects: TrackedObject[], date: Date): GeodeticPosition[] {
-    const siderealTime = gstime(date);
-    return objects.flatMap((tracked) => locateObject(tracked, date, siderealTime) ?? []);
-  }
-
   orbitPath(tracked: TrackedObject, date: Date): GeodeticPosition[] {
     const siderealTime = gstime(date);
     return sampleDates(tracked, date).flatMap(
@@ -64,8 +59,12 @@ export class OrbitCalculator {
     );
   }
 
+  sampleStep(tracked: TrackedObject): number {
+    return orbitPeriod(tracked) / WINDOW_SAMPLES_PER_ORBIT;
+  }
+
   sampleWindow(tracked: TrackedObject, start: Date, durationMs: number): TimedPosition[] {
-    const stepMilliseconds = orbitPeriod(tracked) / WINDOW_SAMPLES_PER_ORBIT;
+    const stepMilliseconds = this.sampleStep(tracked);
     const lastIndex = Math.floor(durationMs / stepMilliseconds) + 1;
     const startTime = start.getTime();
     const samples: TimedPosition[] = [];

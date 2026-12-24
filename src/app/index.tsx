@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Globe3D from '@/components/Globe3D/Globe3D';
@@ -15,13 +16,16 @@ export default function GlobePage() {
   const { selected, selectedId, motion, select, clearSelection, clearing } =
     useGlobeSelection(visible);
   const { cameraRef, focusUser, zoomIn, zoomOut } = useGlobeCamera();
+  useEffect(() => {
+    // Expo DOM exposes handle methods only once the web view has registered them.
+    cameraRef.current?.selectObject?.(selectedId);
+  }, [cameraRef, selectedId]);
   return (
     // Single full-screen child: Android screen container clips its direct children; root carries the top safe area.
     <SafeAreaView edges={['top']} style={{ flex: 1 }}>
       <Globe3D
         ref={cameraRef}
         objects={visible}
-        selectedId={selectedId}
         onSelect={select}
         dom={globeHost}
       />
