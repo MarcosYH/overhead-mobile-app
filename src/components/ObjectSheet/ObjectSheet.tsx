@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { sheetGradient, styles } from '@/components/ObjectSheet/ObjectSheet.style';
-import { KindTones, type TrackedObject } from '@/services/globeObjects.service';
+import { CategoryTones, type TrackedObject } from '@/services/globeObjects.service';
 import { TabBarSize } from '@/designSystem/abstracts/layout';
 import { IconButton } from '@/designSystem/components/IconButton/IconButton';
 import { Typography } from '@/designSystem/components/Typography/Typography';
@@ -28,7 +28,7 @@ const OneDecimal = new Intl.NumberFormat('fr-FR', {
 export function ObjectSheet({ tracked, motion, onClose }: ObjectSheetProps) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.sheet, sheetGradient(KindTones[tracked.kind]), { bottom: TabBarSize + insets.bottom }]}>
+    <View style={[styles.sheet, sheetGradient(CategoryTones[tracked.category]), { bottom: TabBarSize + insets.bottom }]}>
       <View style={styles.line}>
         <Typography variant="cardTitle" color="titleWhite" style={styles.fill}>
           {tracked.record.OBJECT_NAME}

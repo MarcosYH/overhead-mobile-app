@@ -4,14 +4,14 @@ import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import { fetchSatellites } from '@/services/celestrak.service';
 import type { ObserverLocation, SatellitePrediction } from '@/utils/satellite-predictions';
 import type { Satellite } from '@/utils/satelliteParser';
-import type { SatelliteGroup, SatelliteKind } from '@/utils/satelliteKinds';
+import type { SatelliteGroup, SatelliteCategory } from '@/utils/satelliteCategories';
 import { PASS_ELEVATION_DEGREES, predictSatellite } from '@/utils/satellite-predictions';
 import { mockSatellites, USE_SATELLITES_MOCK } from '@/utils/satelliteMock';
-import { SATELLITE_KINDS } from '@/utils/satelliteKinds';
+import { SATELLITE_CATEGORIES } from '@/utils/satelliteCategories';
 
 export type SatellitePass = {
   satellite: Satellite;
-  kind: SatelliteKind;
+  category: SatelliteCategory;
   prediction: SatellitePrediction;
 };
 
@@ -84,7 +84,7 @@ async function loadPasses(isActive: () => boolean) {
   }
 
   const [groups, location] = await Promise.all([
-    Promise.all(SATELLITE_KINDS.map(({ group }) => loadSatellites(group))),
+    Promise.all(SATELLITE_CATEGORIES.map(({ group }) => loadSatellites(group))),
     Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
   ]);
   const observer = {
@@ -97,8 +97,8 @@ async function loadPasses(isActive: () => boolean) {
   const passes: SatellitePass[] = [];
 
   for (let start = 0; start < objects.length; start += PREDICTION_BATCH_SIZE) {
-    objects.slice(start, start + PREDICTION_BATCH_SIZE).forEach(({ satellite, kind }) => {
-      passes.push({ satellite, kind, prediction: getPrediction(satellite, observer, calculatedAt) });
+    objects.slice(start, start + PREDICTION_BATCH_SIZE).forEach(({ satellite, category }) => {
+      passes.push({ satellite, category, prediction: getPrediction(satellite, observer, calculatedAt) });
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
     if (!isActive()) break;
@@ -113,11 +113,11 @@ function loadSatellites(group: SatelliteGroup) {
 }
 
 function uniqueObjects(groups: Satellite[][]) {
-  const objects = new Map<number, { satellite: Satellite; kind: SatelliteKind }>();
+  const objects = new Map<number, { satellite: Satellite; category: SatelliteCategory }>();
   groups.forEach((satellites, index) => {
     satellites.forEach((satellite) => {
       if (!objects.has(satellite.NORAD_CAT_ID)) {
-        objects.set(satellite.NORAD_CAT_ID, { satellite, kind: SATELLITE_KINDS[index].kind });
+        objects.set(satellite.NORAD_CAT_ID, { satellite, category: SATELLITE_CATEGORIES[index].category });
       }
     });
   });

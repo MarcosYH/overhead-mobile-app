@@ -17,7 +17,7 @@ import {
   formatMinutes,
   formatNumber,
 } from '@/utils/satelliteFormat';
-import { kindInfo } from '@/utils/satelliteKinds';
+import { categoryInfo } from '@/utils/satelliteCategories';
 
 type SatelliteDetailProps = {
   pass: SatellitePass;
@@ -43,9 +43,9 @@ export function SatelliteDetail({ pass, observer }: SatelliteDetailProps) {
   );
 }
 
-function identityLines({ satellite, kind }: SatellitePass) {
+function identityLines({ satellite, category }: SatellitePass) {
   return [
-    kindInfo(kind).single,
+    categoryInfo(category).single,
     `NORAD ${satellite.NORAD_CAT_ID}`,
     `COSPAR ${satellite.OBJECT_ID}`,
     `Lancé en ${satellite.OBJECT_ID.slice(0, 4)}`,

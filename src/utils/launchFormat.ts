@@ -9,7 +9,7 @@ const PRECISE_CODES = ['SEC', 'MIN', 'HR'];
 
 const STATUSES: Record<string, { label: string; color: ThemeColor }> = {
   Go: { label: 'Confirmé', color: 'accentGreen' },
-  TBC: { label: 'À confirmer', color: 'kindStation' },
+  TBC: { label: 'À confirmer', color: 'categoryStation' },
   TBD: { label: 'Date à définir', color: 'textLight' },
   Hold: { label: 'Suspendu', color: 'accentOrange' },
   'In Flight': { label: 'En vol', color: 'accentOrange' },

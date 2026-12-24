@@ -3,11 +3,11 @@ import { FlatList } from 'react-native';
 
 import { styles } from '@/components/satelliteList/satelliteList.style';
 import type { SatellitePass } from '@/context/satellitePasses';
-import { KindDot } from '@/designSystem/components/KindDot/KindDot';
+import { ColorDot } from '@/designSystem/components/ColorDot/ColorDot';
 import { ListRow } from '@/designSystem/components/ListRow/ListRow';
 import { StatusMessage } from '@/designSystem/components/StatusMessage/StatusMessage';
 import { formatSummary } from '@/utils/satelliteFormat';
-import { kindInfo } from '@/utils/satelliteKinds';
+import { categoryInfo } from '@/utils/satelliteCategories';
 
 type SatelliteListProps = {
   passes: SatellitePass[];
@@ -25,7 +25,7 @@ export function SatelliteList({ passes, now }: SatelliteListProps) {
         <ListRow
           title={item.satellite.OBJECT_NAME}
           detail={formatSummary(item.prediction, now)}
-          leading={<KindDot color={kindInfo(item.kind).color} />}
+          leading={<ColorDot color={categoryInfo(item.category).color} />}
           onPress={() => router.push({ pathname: '/auDessus/[id]', params: { id: item.satellite.NORAD_CAT_ID } })}
         />
       )}

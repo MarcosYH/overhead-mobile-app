@@ -1,29 +1,29 @@
 import { View } from 'react-native';
 
 import { styles } from '@/components/GlobeHeader/GlobeHeader.style';
-import { KindCounter } from '@/components/KindCounter/KindCounter';
+import { CategoryCounter } from '@/components/CategoryCounter/CategoryCounter';
 import { Checkbox } from '@/designSystem/components/Checkbox/Checkbox';
 import { Dropdown } from '@/designSystem/components/Dropdown/Dropdown';
 import { Radio } from '@/designSystem/components/Radio/Radio';
-import type { KindCounts, ObjectFilters } from '@/hooks/useObjectFilters';
+import type { CategoryCounts, ObjectFilters } from '@/hooks/useObjectFilters';
 
 type GlobeHeaderProps = {
-  counts: KindCounts;
+  counts: CategoryCounts;
   filters: ObjectFilters;
 };
 
 export function GlobeHeader({ counts, filters }: GlobeHeaderProps) {
-  const { kinds, scope, toggleKind, selectScope } = filters;
+  const { categories, scope, toggleCategory, selectScope } = filters;
   return (
     <View style={styles.header}>
       <Dropdown label="Filtres" icon="filters">
-        <Checkbox label="Avions" selected={kinds.plane} onPress={() => toggleKind('plane')} />
+        <Checkbox label="Avions" selected={categories.plane} onPress={() => toggleCategory('plane')} />
         <Checkbox
           label="Satellites"
-          selected={kinds.satellite}
-          onPress={() => toggleKind('satellite')}
+          selected={categories.satellite}
+          onPress={() => toggleCategory('satellite')}
         />
-        <Checkbox label="Débris" selected={kinds.debris} onPress={() => toggleKind('debris')} />
+        <Checkbox label="Débris" selected={categories.debris} onPress={() => toggleCategory('debris')} />
         <View style={styles.divider} />
         <View accessibilityRole="radiogroup">
           <Radio
@@ -43,7 +43,7 @@ export function GlobeHeader({ counts, filters }: GlobeHeaderProps) {
           />
         </View>
       </Dropdown>
-      <KindCounter counts={counts} kinds={kinds} />
+      <CategoryCounter counts={counts} categories={categories} />
     </View>
   );
 }

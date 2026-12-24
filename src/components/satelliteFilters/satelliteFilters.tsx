@@ -3,7 +3,7 @@ import { FilterSection } from '@/designSystem/components/FilterSection/FilterSec
 import { FilterSheet } from '@/designSystem/components/FilterSheet/FilterSheet';
 import type { SatelliteFilters as Filters } from '@/utils/satelliteFilters';
 import type { SatellitePass } from '@/context/satellitePasses';
-import { kindChips, SATELLITE_ZONES } from '@/utils/satelliteFilters';
+import { categoryChips, SATELLITE_ZONES } from '@/utils/satelliteFilters';
 
 type SatelliteFiltersProps = {
   visible: boolean;
@@ -19,9 +19,9 @@ export function SatelliteFilters({ visible, passes, filters, now, onChange, onCl
     <FilterSheet visible={visible} onClose={onClose}>
       <FilterSection title="Objets">
         <FilterChips
-          options={kindChips(passes, filters.zone, now)}
-          selected={[filters.kind]}
-          onPress={(kind) => onChange({ ...filters, kind })}
+          options={categoryChips(passes, filters.zone, now)}
+          selected={[filters.category]}
+          onPress={(category) => onChange({ ...filters, category })}
         />
       </FilterSection>
       <FilterSection title="Zone">

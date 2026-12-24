@@ -12,11 +12,11 @@ import {
   type GeodeticLocation,
 } from 'satellite.js';
 
-import { noradIdOf, type TrackedObject, type TrackedObjectKind } from '@/services/globeObjects.service';
+import { noradIdOf, type TrackedObject, type TrackedObjectCategory } from '@/services/globeObjects.service';
 
 export type GeodeticPosition = {
   noradId: number;
-  kind: TrackedObjectKind;
+  category: TrackedObjectCategory;
   latitude: number;
   longitude: number;
   altitude: number;
@@ -82,7 +82,7 @@ function locateObject(tracked: TrackedObject, date: Date, siderealTime: number) 
   const location = eciToGeodetic(state.position, siderealTime);
   return {
     noradId: noradIdOf(tracked),
-    kind: tracked.kind,
+    category: tracked.category,
     latitude: degreesLat(location.latitude),
     longitude: degreesLong(location.longitude),
     altitude: location.height,

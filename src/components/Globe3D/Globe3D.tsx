@@ -255,7 +255,7 @@ function shiftFocus(
 
 function focusLayer(orbit: PolylineCollection, tracked: TrackedObject, date: Date): FocusLayer {
   const path = new OrbitCalculator().orbitPath(tracked, date);
-  const line = new CesiumConverter().orbitLine(tracked.kind, path);
+  const line = new CesiumConverter().orbitLine(tracked.category, path);
   const polyline = orbit.add({
     positions: line.positions,
     width: ORBIT_WIDTH,

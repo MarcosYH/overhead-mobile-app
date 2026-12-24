@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import type { ThemeColor } from '@/designSystem/abstracts/colors';
 import { styles } from '@/designSystem/components/FilterChips/FilterChips.style';
-import { KindDot } from '@/designSystem/components/KindDot/KindDot';
+import { ColorDot } from '@/designSystem/components/ColorDot/ColorDot';
 import { Typography } from '@/designSystem/components/Typography/Typography';
 
 export type ChipOption<T extends string> = {
@@ -30,7 +30,7 @@ export function FilterChips<T extends string>({ options, selected, onPress }: Fi
             accessibilityState={{ selected: active }}
             onPress={() => onPress(value)}
             style={({ pressed }) => [styles.chip, active && styles.active, pressed && styles.pressed]}>
-            {color && <KindDot color={color} />}
+            {color && <ColorDot color={color} />}
             <Typography variant="label" color={active ? 'backgroundDarker' : 'titleWhite'}>
               {label}
             </Typography>

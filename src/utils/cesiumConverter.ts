@@ -1,6 +1,6 @@
 import { Cartesian3, Color } from 'cesium';
 
-import { KindTones, type TrackedObjectKind } from '@/services/globeObjects.service';
+import { CategoryTones, type TrackedObjectCategory } from '@/services/globeObjects.service';
 import { Colors } from '@/designSystem/abstracts/colors';
 import type { GeodeticPosition } from '@/utils/orbitCalculator';
 
@@ -24,12 +24,12 @@ export class CesiumConverter {
     return positions.map((geodetic) => ({
       id: geodetic.noradId,
       position: toCartesian(geodetic),
-      image: `${MARKERS_URL}${geodetic.kind}.svg`,
+      image: `${MARKERS_URL}${geodetic.category}.svg`,
     }));
   }
 
-  orbitLine(kind: TrackedObjectKind, path: GeodeticPosition[]): CesiumLine {
-    return { positions: path.map(toCartesian), color: kindColor(kind) };
+  orbitLine(category: TrackedObjectCategory, path: GeodeticPosition[]): CesiumLine {
+    return { positions: path.map(toCartesian), color: categoryColor(category) };
   }
 }
 
@@ -41,6 +41,6 @@ function toCartesian(geodetic: GeodeticPosition) {
   );
 }
 
-function kindColor(kind: TrackedObjectKind) {
-  return Color.fromCssColorString(Colors[KindTones[kind]]);
+function categoryColor(category: TrackedObjectCategory) {
+  return Color.fromCssColorString(Colors[CategoryTones[category]]);
 }

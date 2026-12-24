@@ -62,7 +62,7 @@ Texte uniquement via `Typography` (`variant`, `weight?`, `italic?`, `underline?`
 | `ScreenHeader` | titre de page, sous-titre, action, retour | `title`, `subtitle?`, `action?`, `onBack?` |
 | `Button` | bouton texte | `label`, `onPress`, `primary?` |
 | `Badge` | pastille avec point et bordure colorés | `label`, `color` |
-| `KindDot` | point coloré d'un type d'objet | `color` |
+| `ColorDot` | point coloré d'un type d'objet | `color` |
 | `ListRow` | ligne de liste cliquable | `title`, `detail`, `leading?`, `trailing?`, `detailVariant?`, `onPress?` |
 | `InfoCard` | carte titre + lignes libellé/valeur | `title`, `rows` |
 | `ValueTile` | valeur + libellé (compte à rebours) | `value`, `label` |

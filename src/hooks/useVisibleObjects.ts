@@ -6,10 +6,10 @@ import { useTrackedObjects } from '@/hooks/useTrackedObjects';
 export function useVisibleObjects() {
   const { objects } = useTrackedObjects();
   const filters = useObjectFilters();
-  const { kinds, scope, observer } = filters;
+  const { categories, scope, observer } = filters;
   const visible = useMemo(
-    () => filterObjects(objects, { kinds, scope, observer }),
-    [objects, kinds, scope, observer],
+    () => filterObjects(objects, { categories, scope, observer }),
+    [objects, categories, scope, observer],
   );
   return { visible, filters };
 }
