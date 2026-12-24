@@ -2,8 +2,8 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { FlatList, RefreshControl, View } from 'react-native';
 
-import { LaunchCard } from '@/components/launchCard/launchCard';
-import { styles } from '@/components/launchList/launchList.style';
+import { LaunchCard } from '@/components/LaunchCard/LaunchCard';
+import { styles } from '@/components/LaunchList/LaunchList.style';
 import { Colors } from '@/designSystem/abstracts/colors';
 import { IconFiles, iconFrame } from '@/designSystem/base/icons';
 import { ListRow } from '@/designSystem/components/ListRow/ListRow';

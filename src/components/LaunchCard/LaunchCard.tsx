@@ -2,8 +2,8 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { LaunchBadges } from '@/components/launchBadges/launchBadges';
-import { styles } from '@/components/launchCard/launchCard.style';
+import { LaunchBadges } from '@/components/LaunchBadges/LaunchBadges';
+import { styles } from '@/components/LaunchCard/LaunchCard.style';
 import { Typography } from '@/designSystem/components/Typography/Typography';
 import { ValueTile } from '@/designSystem/components/ValueTile/ValueTile';
 import type { Launch } from '@/utils/launchParser';

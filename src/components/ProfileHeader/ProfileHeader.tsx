@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { View } from 'react-native';
 
-import { styles } from '@/components/profileHeader/profileHeader.style';
+import { styles } from '@/components/ProfileHeader/ProfileHeader.style';
 import { Typography } from '@/designSystem/components/Typography/Typography';
 import type { CurrentPlace } from '@/hooks/useCurrentPlace';
 import { formatCoordinates, formatNumber } from '@/utils/satelliteFormat';

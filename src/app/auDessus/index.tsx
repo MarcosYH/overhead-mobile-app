@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-import { SatelliteFilters } from '@/components/satelliteFilters/satelliteFilters';
-import { SatelliteList } from '@/components/satelliteList/satelliteList';
+import { SatelliteFilters } from '@/components/SatelliteFilters/SatelliteFilters';
+import { SatelliteList } from '@/components/SatelliteList/SatelliteList';
 import { useSatellitePasses } from '@/context/satellitePasses';
 import { FilterButton } from '@/designSystem/components/FilterButton/FilterButton';
 import { Screen } from '@/designSystem/components/Screen/Screen';

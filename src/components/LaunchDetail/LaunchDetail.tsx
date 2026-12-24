@@ -2,8 +2,8 @@ import { Image } from 'expo-image';
 import { openBrowserAsync } from 'expo-web-browser';
 import { ScrollView, View } from 'react-native';
 
-import { LaunchBadges } from '@/components/launchBadges/launchBadges';
-import { styles } from '@/components/launchDetail/launchDetail.style';
+import { LaunchBadges } from '@/components/LaunchBadges/LaunchBadges';
+import { styles } from '@/components/LaunchDetail/LaunchDetail.style';
 import { Button } from '@/designSystem/components/Button/Button';
 import { InfoCard, type InfoRow } from '@/designSystem/components/InfoCard/InfoCard';
 import { Typography } from '@/designSystem/components/Typography/Typography';

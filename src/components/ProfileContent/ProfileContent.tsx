@@ -1,8 +1,8 @@
 import { openBrowserAsync } from 'expo-web-browser';
 import { ScrollView } from 'react-native';
 
-import { styles } from '@/components/profileContent/profileContent.style';
-import { ProfileHeader } from '@/components/profileHeader/profileHeader';
+import { styles } from '@/components/ProfileContent/ProfileContent.style';
+import { ProfileHeader } from '@/components/ProfileHeader/ProfileHeader';
 import { CREDITS } from '@/constants/credits';
 import { PROFILE_SECTIONS } from '@/constants/profileSections';
 import { ListRow } from '@/designSystem/components/ListRow/ListRow';

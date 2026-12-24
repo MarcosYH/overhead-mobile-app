@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { SatelliteDetail } from '@/components/satelliteDetail/satelliteDetail';
+import { SatelliteDetail } from '@/components/SatelliteDetail/SatelliteDetail';
 import { useSatellitePasses } from '@/context/satellitePasses';
 import { Screen } from '@/designSystem/components/Screen/Screen';
 import { ScreenHeader } from '@/designSystem/components/ScreenHeader/ScreenHeader';

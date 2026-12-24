@@ -2,7 +2,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { TabNavigator } from '@/components/navBar/navBar';
+import { TabNavigator } from '@/components/NavBar/NavBar';
 import { FontFiles } from '@/designSystem/base/fonts';
 
 SplashScreen.preventAutoHideAsync();

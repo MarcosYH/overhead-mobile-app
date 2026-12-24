@@ -4,7 +4,7 @@ import { TabList, TabSlot, Tabs, TabTrigger, type TabListProps, type TabTriggerS
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { styles } from '@/components/navBar/navBar.style';
+import { styles } from '@/components/NavBar/NavBar.style';
 import { TabBarSize } from '@/designSystem/abstracts/layout';
 import { Colors } from '@/designSystem/abstracts/colors';
 import { IconFiles, iconFrame, type IconName } from '@/designSystem/base/icons';

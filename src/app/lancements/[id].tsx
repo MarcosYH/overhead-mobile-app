@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { LaunchDetail } from '@/components/launchDetail/launchDetail';
+import { LaunchDetail } from '@/components/LaunchDetail/LaunchDetail';
 import { Screen } from '@/designSystem/components/Screen/Screen';
 import { ScreenHeader } from '@/designSystem/components/ScreenHeader/ScreenHeader';
 import { StatusMessage } from '@/designSystem/components/StatusMessage/StatusMessage';

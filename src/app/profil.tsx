@@ -1,4 +1,4 @@
-import { ProfileContent } from '@/components/profileContent/profileContent';
+import { ProfileContent } from '@/components/ProfileContent/ProfileContent';
 import { Screen } from '@/designSystem/components/Screen/Screen';
 import { ScreenHeader } from '@/designSystem/components/ScreenHeader/ScreenHeader';
 

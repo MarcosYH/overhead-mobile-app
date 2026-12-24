@@ -1,6 +1,6 @@
 import { ScrollView } from 'react-native';
 
-import { styles } from '@/components/satelliteDetail/satelliteDetail.style';
+import { styles } from '@/components/SatelliteDetail/SatelliteDetail.style';
 import { DataColumns } from '@/designSystem/components/DataColumns/DataColumns';
 import { InfoCard, type InfoRow } from '@/designSystem/components/InfoCard/InfoCard';
 import { useClock } from '@/hooks/useClock';

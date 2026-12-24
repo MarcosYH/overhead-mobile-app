@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { LaunchFilters } from '@/components/launchFilters/launchFilters';
-import { LaunchList } from '@/components/launchList/launchList';
+import { LaunchFilters } from '@/components/LaunchFilters/LaunchFilters';
+import { LaunchList } from '@/components/LaunchList/LaunchList';
 import { FilterButton } from '@/designSystem/components/FilterButton/FilterButton';
 import { Screen } from '@/designSystem/components/Screen/Screen';
 import { ScreenHeader } from '@/designSystem/components/ScreenHeader/ScreenHeader';
