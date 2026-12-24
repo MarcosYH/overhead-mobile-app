@@ -13,6 +13,7 @@ import {
   ImageryLayer,
   Material,
   Math as CesiumMath,
+  Matrix3,
   Matrix4,
   PointPrimitiveCollection,
   type Polyline,
@@ -97,6 +98,7 @@ type FocusLayer = {
   noradId: number;
   tone: Color;
   polyline: Polyline;
+  drawnAt: Date;
 };
 type FocusState = {
   coming?: FocusLayer;
@@ -127,6 +129,7 @@ const BATCH_SIZE = 500;
 const SLICE_RATIO = 0.2;
 const LERP_SCRATCH = new Cartesian3();
 const ALPHA_SCRATCH = new Color();
+const TURN_SCRATCH = new Matrix3();
 const FLIGHT_DISTANCE = 2_500_000;
 const FLIGHT_SHIFT_RATIO = 0.15;
 const FLIGHT_OFFSET = new Cartesian3(0, -FLIGHT_DISTANCE * FLIGHT_SHIFT_RATIO, FLIGHT_DISTANCE);
@@ -267,12 +270,15 @@ function mountGlobe(
   widgetHolder.current = widget;
   const markers = widget.scene.primitives.add(new PointPrimitiveCollection());
   markersHolder.current = markers;
-  orbitHolder.current = widget.scene.primitives.add(new PolylineCollection());
+  const orbit = widget.scene.primitives.add(new PolylineCollection());
+  orbitHolder.current = orbit;
   const stopSizing = listenZoom(widget.scene, dots, focusHolder);
   const stopMoving = listenFrames(widget.scene, markers, dots);
+  const stopTurning = listenTurns(widget.scene, orbit, focusHolder);
   return () => {
     stopSizing();
     stopMoving();
+    stopTurning();
     widgetHolder.current = null;
     markersHolder.current = null;
     orbitHolder.current = null;
@@ -315,6 +321,21 @@ function moveDot(movingDot: MovingDot, nowMs: number) {
     fraction,
     LERP_SCRATCH,
   );
+}
+
+function listenTurns(scene: Scene, orbit: PolylineCollection, focusHolder: FocusHolder) {
+  const calculator = new OrbitCalculator();
+  const clock = new Date();
+  return scene.preUpdate.addEventListener(() => {
+    const layer = focusHolder.current.coming ?? focusHolder.current.leaving;
+    if (!layer) return;
+    clock.setTime(Date.now());
+    turnOrbit(orbit, calculator.siderealTime(layer.drawnAt) - calculator.siderealTime(clock));
+  });
+}
+
+function turnOrbit(orbit: PolylineCollection, angle: number) {
+  Matrix4.fromRotation(Matrix3.fromRotationZ(angle, TURN_SCRATCH), orbit.modelMatrix);
 }
 
 function playDots(placement: DotsPlacement) {
@@ -469,7 +490,7 @@ function focusLayer(orbit: PolylineCollection, tracked: TrackedObject, date: Dat
     width: ORBIT_WIDTH,
     material: Material.fromType('PolylineDash', { color: line.color }),
   });
-  return { noradId: noradIdOf(tracked), tone: line.color, polyline };
+  return { noradId: noradIdOf(tracked), tone: line.color, polyline, drawnAt: date };
 }
 
 function removeLayer(orbit: PolylineCollection, layer?: FocusLayer) {

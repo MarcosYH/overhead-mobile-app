@@ -58,6 +58,10 @@ export class OrbitCalculator {
     );
   }
 
+  siderealTime(date: Date): number {
+    return gstime(date);
+  }
+
   sampleStep(tracked: TrackedObject): number {
     return orbitPeriod(tracked) / WINDOW_SAMPLES_PER_ORBIT;
   }
