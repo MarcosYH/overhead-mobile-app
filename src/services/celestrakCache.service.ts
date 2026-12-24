@@ -62,7 +62,11 @@ function isExpired({ fetchedAt }: CachedGroup) {
 
 async function downloadGroup(group: SatelliteGroup, file: File) {
   const satellites = parseSatellites(await queryGroup(group), group);
+  await saveCache(file, satellites).catch(() => undefined);
+  return satellites;
+}
+
+async function saveCache(file: File, satellites: Satellite[]) {
   const content: CacheContent = { fetchedAt: Date.now(), records: satellites };
   await file.write(JSON.stringify(content));
-  return satellites;
 }

@@ -17,14 +17,14 @@ const NUMERIC_FIELDS = [
 
 export function parseSatellites(data: unknown, group: string): Satellite[] {
   if (!Array.isArray(data) || data.length === 0) {
-    throw new Error(`CelesTrak returned no satellites for group ${group}.`);
+    throw new Error(`CelesTrak n’a renvoyé aucun satellite pour le groupe ${group}.`);
   }
   return data.map(parseSatellite);
 }
 
 function parseSatellite(value: unknown): Satellite {
   if (!isSatellite(value)) {
-    throw new Error('Unexpected CelesTrak response format.');
+    throw new Error('Format de réponse CelesTrak inattendu.');
   }
   return value;
 }
