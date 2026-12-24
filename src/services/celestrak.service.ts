@@ -13,5 +13,7 @@ export async function queryGroup(group: SatelliteGroup): Promise<unknown> {
     throw new Error('Connexion à CelesTrak impossible. Vérifie ta connexion internet.');
   });
   if (!response.ok) throw new Error(`CelesTrak (${group}) a répondu avec le statut ${response.status}.`);
-  return response.json();
+  return response.json().catch(() => {
+    throw new Error('Réponse CelesTrak illisible.');
+  });
 }
