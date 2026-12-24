@@ -1,7 +1,8 @@
-import { View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { styles } from '@/components/GlobeHeader/GlobeHeader.style';
 import { CategoryCounter } from '@/components/CategoryCounter/CategoryCounter';
+import { Colors } from '@/designSystem/abstracts/colors';
 import { Checkbox } from '@/designSystem/components/Checkbox/Checkbox';
 import { Dropdown } from '@/designSystem/components/Dropdown/Dropdown';
 import { Radio } from '@/designSystem/components/Radio/Radio';
@@ -10,12 +11,18 @@ import type { CategoryCounts, ObjectFilters } from '@/hooks/useObjectFilters';
 type GlobeHeaderProps = {
   counts: CategoryCounts;
   filters: ObjectFilters;
+  refreshing: boolean;
+  onRefresh: () => void;
 };
 
-export function GlobeHeader({ counts, filters }: GlobeHeaderProps) {
+export function GlobeHeader({ counts, filters, refreshing, onRefresh }: GlobeHeaderProps) {
   const { categories, scope, toggleCategory, selectScope } = filters;
   return (
-    <View style={styles.header}>
+    <ScrollView
+      style={styles.pullArea}
+      contentContainerStyle={styles.header}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.accentOrange} />}
+    >
       <Dropdown label="Filtres" icon="filters">
         <Checkbox label="Avions" selected={categories.plane} onPress={() => toggleCategory('plane')} />
         <Checkbox
@@ -44,6 +51,6 @@ export function GlobeHeader({ counts, filters }: GlobeHeaderProps) {
         </View>
       </Dropdown>
       <CategoryCounter counts={counts} categories={categories} />
-    </View>
+    </ScrollView>
   );
 }

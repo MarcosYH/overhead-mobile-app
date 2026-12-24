@@ -4,12 +4,15 @@ import { Colors } from '@/designSystem/abstracts/colors';
 import { Layers, Spacing } from '@/designSystem/abstracts/layout';
 
 export const styles = StyleSheet.create({
+  pullArea: {
+    flexGrow: 0,
+    ...Layers.raised,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.xlarge,
-    ...Layers.raised,
   },
   divider: {
     height: StyleSheet.hairlineWidth,

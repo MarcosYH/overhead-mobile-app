@@ -11,7 +11,7 @@ import { useGlobeSelection } from '@/hooks/useGlobeSelection';
 import { useVisibleObjects } from '@/hooks/useVisibleObjects';
 
 export default function GlobePage() {
-  const { visible, filters } = useVisibleObjects();
+  const { visible, filters, refreshing, refresh } = useVisibleObjects();
   const { selected, selectedId, motion, select, clearSelection, clearing } =
     useGlobeSelection(visible);
   const { cameraRef, focusUser, zoomIn, zoomOut } = useGlobeCamera();
@@ -32,6 +32,8 @@ export default function GlobePage() {
           toggleCategory: clearing(filters.toggleCategory),
           selectScope: clearing(filters.selectScope),
         }}
+        refreshing={refreshing}
+        onRefresh={refresh}
       />
       <MapControls onLocate={focusUser} onZoomIn={zoomIn} onZoomOut={zoomOut} />
       {selected && motion && (

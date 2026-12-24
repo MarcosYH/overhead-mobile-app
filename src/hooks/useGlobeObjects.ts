@@ -12,9 +12,10 @@ const EMPTY_BATCH: Satellite[] = [];
 
 export function useGlobeObjects() {
   const [state, setState] = useState(INITIAL_STATE);
+  const [refreshing, setRefreshing] = useState(false);
   const loadObjects = useCallback(
-    (refresh: boolean) =>
-      Promise.allSettled(GlobeGroups.map(({ group }) => loadGroup(group, refresh))).then((results) =>
+    (force: boolean) =>
+      Promise.allSettled(GlobeGroups.map(({ group }) => loadGroup(group, force))).then((results) =>
         setState((current) => nextState(current, results)),
       ),
     [],
@@ -22,7 +23,11 @@ export function useGlobeObjects() {
   useEffect(() => {
     loadObjects(false);
   }, [loadObjects]);
-  return { objects: state.objects, error: state.error, refresh: () => loadObjects(true) };
+  const refresh = () => {
+    setRefreshing(true);
+    loadObjects(true).finally(() => setRefreshing(false));
+  };
+  return { objects: state.objects, error: state.error, refreshing, refresh };
 }
 
 function nextState(current: GlobeState, results: PromiseSettledResult<Satellite[]>[]): GlobeState {
