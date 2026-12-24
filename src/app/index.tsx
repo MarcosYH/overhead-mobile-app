@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Globe3D from '@/components/Globe3D/Globe3D';
@@ -12,6 +12,8 @@ import { useGlobeObjects } from '@/hooks/useGlobeObjects';
 import { useGlobeSelection } from '@/hooks/useGlobeSelection';
 import { useObjectFilters } from '@/hooks/useObjectFilters';
 import type { CategoryCounts } from '@/utils/trackedObjects';
+
+const StableGlobe = memo(Globe3D);
 
 export default function GlobePage() {
   const { objects, error, refreshing, refresh } = useGlobeObjects();
@@ -27,7 +29,7 @@ export default function GlobePage() {
   }, [cameraRef, selectedId, cameraLinks]);
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-      <Globe3D
+      <StableGlobe
         ref={cameraRef}
         objects={objects}
         onSelect={select}
