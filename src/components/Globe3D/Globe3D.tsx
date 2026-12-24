@@ -34,32 +34,62 @@ import {
 } from 'react';
 
 import { liftStyle, styles } from '@/components/Globe3D/Globe3D.style';
+import { DEFAULT_CRITERIA } from '@/constants/globeFilters';
 import { Colors } from '@/designSystem/abstracts/colors';
 import { CesiumConverter, type MovingDot } from '@/utils/cesiumConverter';
-import { OrbitCalculator } from '@/utils/orbitCalculator';
-import { noradIdOf, type TrackedObject } from '@/utils/trackedObjects';
+import { OrbitCalculator, type Observer } from '@/utils/orbitCalculator';
+import {
+  noradIdOf,
+  type CategoryCounts,
+  type CategorySelection,
+  type TrackedObject,
+  type TrackedObjectCategory,
+} from '@/utils/trackedObjects';
+
+export type ObjectScope = 'everything' | 'nearby' | 'lowOrbit' | 'mediumOrbit' | 'highOrbit';
+
+export type FilterCriteria = {
+  categories: CategorySelection;
+  scope: ObjectScope;
+  observer: Observer | null;
+};
 
 export type GlobeCamera = {
   zoomIn(): void;
   zoomOut(): void;
   focusOn(latitude: number, longitude: number): void;
   selectObject(noradId: number | null): void;
+  applyFilters(criteria: FilterCriteria): void;
 };
 
 type Globe3DProps = {
   ref: Ref<GlobeCamera>;
   objects: TrackedObject[];
   onSelect: (noradId: number | null) => void;
+  onCounts: (counts: CategoryCounts) => void;
+  onReady: () => void;
   dom?: DOMProps;
 };
 
 type WidgetHolder = RefObject<CesiumWidget | null>;
 type MarkersHolder = RefObject<PointPrimitiveCollection | null>;
-type DotIndex = Map<number, MovingDot>;
+type OrbitBand = Extract<ObjectScope, 'lowOrbit' | 'mediumOrbit' | 'highOrbit'>;
+type GlobeDot = MovingDot & {
+  category: TrackedObjectCategory;
+  band: OrbitBand;
+  matching: boolean;
+};
+type DotIndex = Map<number, GlobeDot>;
+type DotFilter = {
+  criteria: FilterCriteria;
+  nearbyIds: Set<number>;
+};
+type FilterHolder = RefObject<DotFilter>;
 type DotsPlacement = {
   markers: PointPrimitiveCollection;
   dots: DotIndex;
   objects: TrackedObject[];
+  filter: FilterHolder;
   paint: () => void;
   timer: number;
 };
@@ -108,21 +138,26 @@ const FOCUS_VIEW = new HeadingPitchRange(
 const FOCUS_TARGET = 'focusTarget';
 const ORBIT_WIDTH = 2;
 const FOCUS_FADE_MS = 900;
+const LOW_ORBIT_CEILING = 2_000;
+const HIGH_ORBIT_FLOOR = 35_000;
+const NEARBY_RECHECK_MS = 60_000;
 const NIGHT_TEXTURE = `${process.env.EXPO_BASE_URL}textures/earthNight.jpg`;
 
 Object.assign(globalThis, {
   CESIUM_BASE_URL: `${process.env.EXPO_BASE_URL}cesium/`,
 });
 
-export default function Globe3D({ ref, objects, onSelect }: Globe3DProps) {
+export default function Globe3D({ ref, objects, onSelect, onCounts, onReady }: Globe3DProps) {
   const widgetHolder = useRef<CesiumWidget>(null);
   const markersHolder = useRef<PointPrimitiveCollection>(null);
   const dotsHolder = useRef<DotIndex>(new Map());
+  const filterHolder = useRef<DotFilter>({ criteria: DEFAULT_CRITERIA, nearbyIds: new Set() });
   const orbitHolder = useRef<PolylineCollection>(null);
   const homeHolder = useRef<CameraFlight>(null);
   const focusHolder = useRef<FocusState>({ progress: 1 });
   const creditHolder = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [criteria, setCriteria] = useState<FilterCriteria>(DEFAULT_CRITERIA);
   const mountRef = useCallback(
     (container: HTMLDivElement) =>
       mountGlobe(
@@ -138,30 +173,57 @@ export default function Globe3D({ ref, objects, onSelect }: Globe3DProps) {
   );
   useDOMImperativeHandle(
     ref as Ref<DOMImperativeFactory>,
-    () => createCamera(widgetHolder, setSelectedId) as DOMImperativeFactory,
+    () => createCamera(widgetHolder, setSelectedId, setCriteria) as unknown as DOMImperativeFactory,
     [],
   );
+  const announceReady = useEffectEvent(() => onReady());
+  useEffect(() => {
+    announceReady();
+  }, []);
   const dataKey = objects.map(({ record }) => record.NORAD_CAT_ID + record.EPOCH).join();
-  const playObjects = useEffectEvent(() => {
+  const paintDots = useEffectEvent(() => {
     const scene = widgetHolder.current?.scene;
+    if (!scene) return;
+    paintMarkers(scene, dotsHolder.current, focusHolder.current);
+    onCounts(countDots(dotsHolder.current));
+  });
+  const playObjects = useEffectEvent(() => {
     const markers = markersHolder.current;
-    if (!scene || !markers) return;
-    return playDots(markers, dotsHolder.current, objects, () =>
-      paintMarkers(scene, markers, focusHolder.current),
-    );
+    if (!markers) return;
+    return playDots({
+      markers,
+      dots: dotsHolder.current,
+      objects,
+      filter: filterHolder,
+      paint: () => paintDots(),
+      timer: 0,
+    });
   });
   useEffect(() => playObjects(), [dataKey]);
+  const filterDots = useEffectEvent(() => {
+    const dots = dotsHolder.current;
+    filterHolder.current = { criteria, nearbyIds: overheadIds(criteria, objects) };
+    matchDots(dots, filterHolder.current);
+    paintDots();
+    if (selectedId !== null && dots.get(selectedId)?.matching === false) onSelect(null);
+  });
+  useEffect(() => {
+    filterDots();
+    if (criteria.scope !== 'nearby') return;
+    const timer = window.setInterval(() => filterDots(), NEARBY_RECHECK_MS);
+    return () => clearInterval(timer);
+  }, [criteria, dataKey]);
   const focusObject = useEffectEvent(() => {
     const widget = widgetHolder.current;
     const orbit = orbitHolder.current;
-    const markers = markersHolder.current;
-    if (!widget || !orbit || !markers) return;
+    if (!widget || !orbit) return;
     const tracked = objects.find((candidate) => noradIdOf(candidate) === selectedId);
     const focus = focusHolder.current;
+    const dots = dotsHolder.current;
     shiftFocus(focus, orbit, new Date(), tracked);
-    aimCamera(widget, homeHolder, dotsHolder.current, tracked);
+    aimCamera(widget, homeHolder, dots, tracked);
     return playFocus(
-      (progress) => paintFocus(widget.scene, markers, orbit, focus, progress),
+      (progress) => paintFocus(widget.scene, dots, orbit, focus, progress),
       focus.progress,
     );
   });
@@ -206,7 +268,7 @@ function mountGlobe(
   const markers = widget.scene.primitives.add(new PointPrimitiveCollection());
   markersHolder.current = markers;
   orbitHolder.current = widget.scene.primitives.add(new PolylineCollection());
-  const stopSizing = listenZoom(widget.scene, markers, focusHolder);
+  const stopSizing = listenZoom(widget.scene, dots, focusHolder);
   const stopMoving = listenFrames(widget.scene, markers, dots);
   return () => {
     stopSizing();
@@ -218,10 +280,10 @@ function mountGlobe(
   };
 }
 
-function listenZoom(scene: Scene, markers: PointPrimitiveCollection, focusHolder: FocusHolder) {
+function listenZoom(scene: Scene, dots: DotIndex, focusHolder: FocusHolder) {
   scene.camera.percentageChanged = ZOOM_SENSITIVITY;
   return scene.camera.changed.addEventListener(() =>
-    paintMarkers(scene, markers, focusHolder.current),
+    paintMarkers(scene, dots, focusHolder.current),
   );
 }
 
@@ -255,15 +317,9 @@ function moveDot(movingDot: MovingDot, nowMs: number) {
   );
 }
 
-function playDots(
-  markers: PointPrimitiveCollection,
-  dots: DotIndex,
-  objects: TrackedObject[],
-  paint: () => void,
-) {
-  const placement: DotsPlacement = { markers, dots, objects, paint, timer: 0 };
-  markers.removeAll();
-  dots.clear();
+function playDots(placement: DotsPlacement) {
+  placement.markers.removeAll();
+  placement.dots.clear();
   placeBatch(placement, Date.now(), 0);
   return () => clearTimeout(placement.timer);
 }
@@ -288,13 +344,16 @@ function placeDot(placement: DotsPlacement, tracked: TrackedObject, startMs: num
   const converter = new CesiumConverter();
   const noradId = noradIdOf(tracked);
   const samples = calculator.sampleWindow(tracked, new Date(startMs), WINDOW_MS);
-  const movingDot = placement.dots.get(noradId);
-  if (!samples.length) return dropDot(placement, movingDot);
+  const placedDot = placement.dots.get(noradId);
+  if (!samples.length) return dropDot(placement, placedDot);
   const positions = converter.dotPositions(samples);
-  placement.dots.set(noradId, {
+  const globeDot: GlobeDot = {
     noradId,
+    category: tracked.category,
+    band: placedDot?.band ?? orbitBand(samples[0].altitude),
+    matching: false,
     point:
-      movingDot?.point ??
+      placedDot?.point ??
       placement.markers.add({
         id: noradId,
         position: positions[0],
@@ -303,26 +362,41 @@ function placeDot(placement: DotsPlacement, tracked: TrackedObject, startMs: num
     stepMs: calculator.sampleStep(tracked),
     startMs,
     positions,
-  });
+  };
+  globeDot.matching = dotMatches(placement.filter.current, globeDot);
+  placement.dots.set(noradId, globeDot);
 }
 
-function dropDot(placement: DotsPlacement, movingDot?: MovingDot) {
-  if (!movingDot) return;
-  placement.markers.remove(movingDot.point);
-  placement.dots.delete(movingDot.noradId);
+function dropDot(placement: DotsPlacement, globeDot?: GlobeDot) {
+  if (!globeDot) return;
+  placement.markers.remove(globeDot.point);
+  placement.dots.delete(globeDot.noradId);
 }
 
-function paintMarkers(scene: Scene, collection: PointPrimitiveCollection, focus: FocusState) {
+function orbitBand(altitude: number): OrbitBand {
+  if (altitude < LOW_ORBIT_CEILING) return 'lowOrbit';
+  if (altitude > HIGH_ORBIT_FLOOR) return 'highOrbit';
+  return 'mediumOrbit';
+}
+
+function dotMatches({ criteria, nearbyIds }: DotFilter, globeDot: GlobeDot) {
+  const { categories, scope } = criteria;
+  if (!categories[globeDot.category]) return false;
+  if (scope === 'everything') return true;
+  if (scope === 'nearby') return nearbyIds.has(globeDot.noradId);
+  return scope === globeDot.band;
+}
+
+function paintMarkers(scene: Scene, dots: DotIndex, focus: FocusState) {
   const ratio = zoomRatio(scene.camera.positionCartographic.height);
   const size = CesiumMath.lerp(MARKER_MIN_SIZE, MARKER_MAX_SIZE, ratio);
   const focusSize = MARKER_MAX_SIZE * FOCUS_SCALE;
   const crowdAlpha = 1 - focusPresence(focus);
-  for (let index = 0; index < collection.length; index++) {
-    const marker = collection.get(index);
-    const markerAlpha = isFocusMarker(focus, marker.id) ? 1 : crowdAlpha;
-    marker.pixelSize = CesiumMath.lerp(size, focusSize, focusWeight(focus, marker.id));
-    marker.color = marker.color.withAlpha(markerAlpha, ALPHA_SCRATCH);
-    marker.show = markerAlpha > 0;
+  for (const { noradId, point, matching } of dots.values()) {
+    const markerAlpha = isFocusMarker(focus, noradId) ? 1 : crowdAlpha;
+    point.pixelSize = CesiumMath.lerp(size, focusSize, focusWeight(focus, noradId));
+    point.color = point.color.withAlpha(markerAlpha, ALPHA_SCRATCH);
+    point.show = matching && markerAlpha > 0;
   }
 }
 
@@ -347,6 +421,26 @@ function focusPresence(focus: FocusState) {
 
 function isFocusMarker(focus: FocusState, noradId: number) {
   return noradId === focus.coming?.noradId || noradId === focus.leaving?.noradId;
+}
+
+function countDots(dots: DotIndex): CategoryCounts {
+  const counts: CategoryCounts = { plane: 0, satellite: 0, debris: 0 };
+  for (const { category, matching } of dots.values()) {
+    if (matching) counts[category] += 1;
+  }
+  return counts;
+}
+
+function overheadIds({ scope, observer }: FilterCriteria, objects: TrackedObject[]) {
+  if (scope !== 'nearby' || !observer) return new Set<number>();
+  const overhead = new OrbitCalculator().overheadObjects(objects, observer, new Date());
+  return new Set(overhead.map(noradIdOf));
+}
+
+function matchDots(dots: DotIndex, filter: DotFilter) {
+  for (const globeDot of dots.values()) {
+    globeDot.matching = dotMatches(filter, globeDot);
+  }
 }
 
 function shiftFocus(
@@ -396,13 +490,13 @@ function playFocus(paint: (progress: number) => void, fromProgress: number) {
 
 function paintFocus(
   scene: Scene,
-  markers: PointPrimitiveCollection,
+  dots: DotIndex,
   orbit: PolylineCollection,
   focus: FocusState,
   progress: number,
 ) {
   focus.progress = progress;
-  paintMarkers(scene, markers, focus);
+  paintMarkers(scene, dots, focus);
   fadeOrbit(focus, focus.coming);
   fadeOrbit(focus, focus.leaving);
   if (progress === 1) dropLeaving(orbit, focus);
@@ -476,6 +570,7 @@ function pickedId(picked: { id?: unknown } | undefined) {
 function createCamera(
   widgetHolder: WidgetHolder,
   selectObject: GlobeCamera['selectObject'],
+  applyFilters: GlobeCamera['applyFilters'],
 ): GlobeCamera {
   return {
     zoomIn: () => zoomCamera(widgetHolder, ZOOM_RATIO),
@@ -485,6 +580,7 @@ function createCamera(
       focusCamera(widgetHolder, latitude, longitude);
     },
     selectObject,
+    applyFilters,
   };
 }
 

@@ -1,58 +1,36 @@
 import { useState } from 'react';
 
+import type { FilterCriteria, ObjectScope } from '@/components/Globe3D/Globe3D';
+import { DEFAULT_CRITERIA } from '@/constants/globeFilters';
 import { useUserPosition } from '@/hooks/useUserPosition';
-import { OrbitCalculator, type Observer } from '@/utils/orbitCalculator';
-import type { TrackedObject, TrackedObjectCategory } from '@/utils/trackedObjects';
+import type { Observer } from '@/utils/orbitCalculator';
+import type { TrackedObjectCategory } from '@/utils/trackedObjects';
 
-export type ObjectScope = 'nearby' | 'lowOrbit' | 'everything';
 export type ObjectFilters = ReturnType<typeof useObjectFilters>;
-type FilterCriteria = Pick<ObjectFilters, 'categories' | 'scope' | 'observer'>;
-
-export type CategorySelection = Record<TrackedObjectCategory, boolean>;
-
-export type CategoryCounts = Record<TrackedObjectCategory, number>;
 
 export function useObjectFilters() {
-  const [categories, setCategories] = useState<CategorySelection>({
-    plane: true,
-    satellite: true,
-    debris: true,
-  });
-  const [scope, setScope] = useState<ObjectScope>('everything');
-  const [observer, setObserver] = useState<Observer | null>(null);
+  const [criteria, setCriteria] = useState<FilterCriteria>(DEFAULT_CRITERIA);
   const findPosition = useUserPosition();
   const toggleCategory = (category: TrackedObjectCategory) =>
-    setCategories((current) => ({ ...current, [category]: !current[category] }));
-  const selectScope = async (next: ObjectScope) => {
-    if (next === 'nearby') {
-      const coords = await findPosition();
-      if (!coords) return;
-      setObserver(coords);
-    }
-    setScope(next);
+    setCriteria((current) => withCategory(current, category));
+  const selectScope = async (scope: ObjectScope) => {
+    const observer = scope === 'nearby' ? await findPosition() : null;
+    if (scope === 'nearby' && !observer) return;
+    setCriteria((current) => withScope(current, scope, observer));
   };
-  return { categories, scope, observer, toggleCategory, selectScope };
+  return { criteria, toggleCategory, selectScope };
 }
 
-export function filterObjects(
-  objects: TrackedObject[],
-  { categories, scope, observer }: FilterCriteria,
-) {
-  const shown = filterByCategories(objects, categories);
-  const calculator = new OrbitCalculator();
-  if (scope === 'lowOrbit') return calculator.lowOrbitObjects(shown, new Date());
-  if (scope === 'nearby' && observer)
-    return calculator.overheadObjects(shown, observer, new Date());
-  return shown;
+function withCategory(current: FilterCriteria, category: TrackedObjectCategory): FilterCriteria {
+  const categories = { ...current.categories, [category]: !current.categories[category] };
+  return { ...current, categories };
 }
 
-export function filterByCategories(objects: TrackedObject[], categories: CategorySelection) {
-  return objects.filter((tracked) => categories[tracked.category]);
-}
-
-export function countByCategory(objects: TrackedObject[]): CategoryCounts {
-  return objects.reduce<CategoryCounts>(
-    (counts, tracked) => ({ ...counts, [tracked.category]: counts[tracked.category] + 1 }),
-    { plane: 0, satellite: 0, debris: 0 },
-  );
+function withScope(
+  current: FilterCriteria,
+  scope: ObjectScope,
+  observer: Observer | null,
+): FilterCriteria {
+  if (current.scope === scope && current.observer === observer) return current;
+  return { ...current, scope, observer };
 }

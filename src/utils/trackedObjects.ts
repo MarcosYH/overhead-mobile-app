@@ -10,6 +10,10 @@ export type TrackedObject = {
   record: OMMJsonObject;
 };
 
+export type CategorySelection = Record<TrackedObjectCategory, boolean>;
+
+export type CategoryCounts = Record<TrackedObjectCategory, number>;
+
 export const CategoryTones: Record<TrackedObjectCategory, ThemeColor> = {
   plane: 'accentGreen',
   satellite: 'accentPurple',

@@ -42,7 +42,6 @@ export type ObjectMotion = {
   speed: number;
 };
 
-const LOW_ORBIT_CEILING = 2000;
 const PATH_SAMPLES = 120;
 const WINDOW_SAMPLES_PER_ORBIT = 16;
 const MINUTES_PER_DAY = 1440;
@@ -85,11 +84,6 @@ export class OrbitCalculator {
     };
   }
 
-  lowOrbitObjects(objects: TrackedObject[], date: Date): TrackedObject[] {
-    const siderealTime = gstime(date);
-    return objects.filter((tracked) => isUnderCeiling(tracked, date, siderealTime));
-  }
-
   overheadObjects(objects: TrackedObject[], observer: Observer, date: Date): TrackedObject[] {
     const siderealTime = gstime(date);
     const site: GeodeticLocation = {
@@ -124,11 +118,6 @@ function timedPosition(tracked: TrackedObject, date: Date) {
     longitude: degreesLong(location.longitude),
     altitude: location.height,
   };
-}
-
-function isUnderCeiling(tracked: TrackedObject, date: Date, siderealTime: number) {
-  const state = propagateObject(tracked, date);
-  return !!state && eciToGeodetic(state.position, siderealTime).height < LOW_ORBIT_CEILING;
 }
 
 function isAboveHorizon(

@@ -2,11 +2,13 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { styles } from '@/components/GlobeHeader/GlobeHeader.style';
 import { CategoryCounter } from '@/components/CategoryCounter/CategoryCounter';
+import type { ObjectScope } from '@/components/Globe3D/Globe3D';
 import { Colors } from '@/designSystem/abstracts/colors';
 import { Checkbox } from '@/designSystem/components/Checkbox/Checkbox';
 import { Dropdown } from '@/designSystem/components/Dropdown/Dropdown';
 import { Radio } from '@/designSystem/components/Radio/Radio';
-import type { CategoryCounts, ObjectFilters } from '@/hooks/useObjectFilters';
+import type { ObjectFilters } from '@/hooks/useObjectFilters';
+import type { CategoryCounts } from '@/utils/trackedObjects';
 
 type GlobeHeaderProps = {
   counts: CategoryCounts;
@@ -15,8 +17,17 @@ type GlobeHeaderProps = {
   onRefresh: () => void;
 };
 
+const ScopeLabels: Record<ObjectScope, string> = {
+  everything: 'Tout',
+  nearby: 'Autour de moi',
+  lowOrbit: 'Orbite basse',
+  mediumOrbit: 'Orbite moyenne',
+  highOrbit: 'Orbite haute',
+};
+
 export function GlobeHeader({ counts, filters, refreshing, onRefresh }: GlobeHeaderProps) {
-  const { categories, scope, toggleCategory, selectScope } = filters;
+  const { criteria, toggleCategory, selectScope } = filters;
+  const { categories, scope } = criteria;
   return (
     <ScrollView
       style={styles.pullArea}
@@ -33,21 +44,14 @@ export function GlobeHeader({ counts, filters, refreshing, onRefresh }: GlobeHea
         <Checkbox label="Débris" selected={categories.debris} onPress={() => toggleCategory('debris')} />
         <View style={styles.divider} />
         <View accessibilityRole="radiogroup">
-          <Radio
-            label="Autour de moi"
-            selected={scope === 'nearby'}
-            onPress={() => selectScope('nearby')}
-          />
-          <Radio
-            label="Orbites basses"
-            selected={scope === 'lowOrbit'}
-            onPress={() => selectScope('lowOrbit')}
-          />
-          <Radio
-            label="Tout"
-            selected={scope === 'everything'}
-            onPress={() => selectScope('everything')}
-          />
+          {(Object.keys(ScopeLabels) as ObjectScope[]).map((option) => (
+            <Radio
+              key={option}
+              label={ScopeLabels[option]}
+              selected={scope === option}
+              onPress={() => selectScope(option)}
+            />
+          ))}
         </View>
       </Dropdown>
       <CategoryCounter counts={counts} categories={categories} />
