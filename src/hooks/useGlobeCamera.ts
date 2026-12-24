@@ -9,10 +9,10 @@ export function useGlobeCamera() {
   const findPosition = useUserPosition();
   const focusUser = async () => {
     const coords = await findPosition();
-    if (coords) cameraRef.current?.focusOn(coords.latitude, coords.longitude);
+    if (coords) cameraRef.current?.focusOn?.(coords.latitude, coords.longitude);
   };
-  const zoomIn = () => cameraRef.current?.zoomIn();
-  const zoomOut = () => cameraRef.current?.zoomOut();
+  const zoomIn = () => cameraRef.current?.zoomIn?.();
+  const zoomOut = () => cameraRef.current?.zoomOut?.();
   return { cameraRef, cameraLinks, linkCamera, focusUser, zoomIn, zoomOut };
 }
 
