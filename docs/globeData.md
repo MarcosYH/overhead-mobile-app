@@ -41,13 +41,13 @@ CelesTrak uniquement, au format JSON. L'adresse vient de `EXPO_PUBLIC_CELESTRAK_
 | Rafraîchissement demandé, cache de moins de 24 h | non |
 | Rafraîchissement demandé, cache de plus de 24 h | oui |
 
-Sur le globe, le rafraîchissement se fait en tirant le header vers le bas. Aucun téléchargement n'est déclenché par le temps qui passe. S'il échoue, l'ancien cache reste utilisé.
+Sur le globe, le rafraîchissement se fait en tirant l'en-tête vers le bas. Aucun téléchargement n'est déclenché par le temps qui passe. S'il échoue, l'ancien cache reste utilisé.
 
 ## Calcul des positions
 
-Tout se passe dans la web view (`Globe3D`), avec satellite.js et sans réseau.
+Les positions du globe sont calculées dans la web view (`Globe3D`), avec satellite.js et sans réseau. L'altitude et la vitesse affichées dans la fiche détail sont calculées côté natif (`useGlobeSelection`).
 
-- Chaque objet reçoit des positions pour l'**heure à venir**, espacées d'un 16e de sa période d'orbite.
+- Chaque objet reçoit des positions pour l'**heure à venir**, espacées d'un seizième de sa période orbitale.
 - L'heure suivante est calculée 5 min avant la fin de la fenêtre, à partir des mêmes données.
 - Le calcul avance par lots de 500 objets pour ne pas bloquer l'affichage.
 - Un objet dont la position ne peut pas être calculée (retombé, par exemple) n'est pas affiché.
@@ -63,9 +63,9 @@ Tous les objets sont des points d'une seule `PointPrimitiveCollection` Cesium. �
 
 Les filtres s'exécutent **dans la web view** : les points sont affichés ou masqués, jamais recréés.
 
-L'état des filtres et la sélection passent par le **handle impératif** du globe (`applyFilters`, `selectObject`), pas par des props. Expo DOM renvoie toutes les props en un seul bloc dès que l'une change : un filtre en prop retransférerait tous les objets.
+L'état des filtres et la sélection passent par le **handle impératif** du globe (`applyFilters`, `selectObject`), pas par des props. Expo DOM renvoie toutes les props en un seul bloc à chaque rendu du composant qui l'enveloppe, même si aucune n'a changé : un filtre en prop provoquerait ce rendu et retransférerait tous les objets.
 
-Les compteurs du header remontent de la web view (`onCounts`) et comptent les objets qui passent les filtres.
+Les compteurs de l'en-tête remontent de la web view (`onCounts`) et comptent les objets qui passent les filtres.
 
 | Portée | Objets affichés |
 | --- | --- |
@@ -75,4 +75,6 @@ Les compteurs du header remontent de la web view (`onCounts`) et comptent les ob
 | Orbite moyenne | de 2 000 à 35 000 km |
 | Orbite haute | altitude > 35 000 km |
 
-La tranche d'altitude est fixée à partir de la première position calculée de l'objet. Les valeurs par défaut des filtres sont dans `src/constants/globeFilters.ts`.
+Les cases de catégorie (Avions, Satellites, Débris) se combinent avec la portée : un objet n'est affiché que si sa catégorie est cochée et qu'il entre dans la portée choisie.
+
+La catégorie d'altitude est fixée à partir de la première position calculée de l'objet. Les valeurs par défaut des filtres sont dans `src/constants/globeFilters.ts`.
