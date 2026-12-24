@@ -17,7 +17,6 @@ export default function GlobePage() {
     useGlobeSelection(visible);
   const { cameraRef, focusUser, zoomIn, zoomOut } = useGlobeCamera();
   useEffect(() => {
-    // Expo DOM exposes handle methods only once the web view has registered them.
     cameraRef.current?.selectObject?.(selectedId);
   }, [cameraRef, selectedId]);
   return (
