@@ -1,6 +1,5 @@
 import type { ThemeColor } from '@/designSystem/abstracts/colors';
-
-export type SatelliteGroup = 'STATIONS' | 'VISUAL' | 'IRIDIUM-33-DEBRIS';
+import type { SatelliteGroup } from '@/services/celestrak.service';
 
 export type SatelliteCategory = 'station' | 'satellite' | 'debris';
 

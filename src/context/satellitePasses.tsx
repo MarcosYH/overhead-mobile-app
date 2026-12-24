@@ -1,12 +1,11 @@
 import * as Location from 'expo-location';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
-import { fetchSatellites } from '@/services/celestrak.service';
+import { loadGroup } from '@/services/celestrakCache.service';
 import type { ObserverLocation, SatellitePrediction } from '@/utils/satellite-predictions';
 import type { Satellite } from '@/utils/satelliteParser';
-import type { SatelliteGroup, SatelliteCategory } from '@/utils/satelliteCategories';
+import type { SatelliteCategory } from '@/utils/satelliteCategories';
 import { PASS_ELEVATION_DEGREES, predictSatellite } from '@/utils/satellite-predictions';
-import { mockSatellites, USE_SATELLITES_MOCK } from '@/utils/satelliteMock';
 import { SATELLITE_CATEGORIES } from '@/utils/satelliteCategories';
 
 export type SatellitePass = {
@@ -41,7 +40,7 @@ export function SatellitePassesProvider({ children }: { children: ReactNode }) {
     let active = true;
     const isActive = () => active;
 
-    loadPasses(isActive)
+    loadPasses(isActive, reloadKey > 0)
       .then(({ passes, observer, calculatedAt }) => {
         if (!active) return;
         setNow(calculatedAt);
@@ -75,7 +74,7 @@ export function useSatellitePasses() {
   return value;
 }
 
-async function loadPasses(isActive: () => boolean) {
+async function loadPasses(isActive: () => boolean, refresh: boolean) {
   const permission = await Location.requestForegroundPermissionsAsync();
   if (permission.status !== 'granted') {
     throw new Error(
@@ -84,7 +83,7 @@ async function loadPasses(isActive: () => boolean) {
   }
 
   const [groups, location] = await Promise.all([
-    Promise.all(SATELLITE_CATEGORIES.map(({ group }) => loadSatellites(group))),
+    Promise.all(SATELLITE_CATEGORIES.map(({ group }) => loadGroup(group, refresh))),
     Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
   ]);
   const observer = {
@@ -105,11 +104,6 @@ async function loadPasses(isActive: () => boolean) {
   }
 
   return { passes: passes.sort(byNextPass), observer, calculatedAt };
-}
-
-function loadSatellites(group: SatelliteGroup) {
-  if (USE_SATELLITES_MOCK) return Promise.resolve(mockSatellites(group));
-  return fetchSatellites(group).catch(() => mockSatellites(group));
 }
 
 function uniqueObjects(groups: Satellite[][]) {
