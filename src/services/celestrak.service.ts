@@ -9,7 +9,9 @@ export type SatelliteGroup =
 const CELESTRAK_ENDPOINT = process.env.EXPO_PUBLIC_CELESTRAK_URL;
 
 export async function queryGroup(group: SatelliteGroup): Promise<unknown> {
-  const response = await fetch(`${CELESTRAK_ENDPOINT}?GROUP=${group}&FORMAT=JSON`);
+  const response = await fetch(`${CELESTRAK_ENDPOINT}?GROUP=${group}&FORMAT=JSON`).catch(() => {
+    throw new Error('Connexion à CelesTrak impossible. Vérifie ta connexion internet.');
+  });
   if (!response.ok) throw new Error(`CelesTrak (${group}) a répondu avec le statut ${response.status}.`);
   return response.json();
 }
