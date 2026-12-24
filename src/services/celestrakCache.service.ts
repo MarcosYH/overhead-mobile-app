@@ -14,6 +14,8 @@ const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 const pendingLoads = new Map<SatelliteGroup, Promise<Satellite[]>>();
 
+const loadedGroups = new Map<SatelliteGroup, CachedGroup>();
+
 export function loadGroup(group: SatelliteGroup, refresh: boolean): Promise<Satellite[]> {
   if (USE_SATELLITES_MOCK) return Promise.resolve(mockSatellites(group));
   return pendingLoads.get(group) ?? startLoad(group, refresh);
@@ -27,12 +29,11 @@ function startLoad(group: SatelliteGroup, refresh: boolean) {
 
 async function resolveGroup(group: SatelliteGroup, refresh: boolean) {
   const file = new File(Paths.document, `celestrak-${group.toLowerCase()}.json`);
-  const cached = await readCache(file, group);
-  if (cached && !(refresh && isExpired(cached))) return cached.satellites;
-  return downloadGroup(group, file).catch((error: unknown) => {
-    if (!cached) throw error;
-    return cached.satellites;
-  });
+  const cached = loadedGroups.get(group) ?? (await readCache(file, group));
+  const resolved =
+    cached && !(refresh && isExpired(cached)) ? cached : await downloadOrCached(group, file, cached);
+  loadedGroups.set(group, resolved);
+  return resolved.satellites;
 }
 
 async function readCache(file: File, group: SatelliteGroup): Promise<CachedGroup | null> {
@@ -60,13 +61,21 @@ function isExpired({ fetchedAt }: CachedGroup) {
   return Date.now() - fetchedAt > MAX_AGE_MS;
 }
 
-async function downloadGroup(group: SatelliteGroup, file: File) {
-  const satellites = parseSatellites(await queryGroup(group), group);
-  await saveCache(file, satellites).catch(() => undefined);
-  return satellites;
+function downloadOrCached(group: SatelliteGroup, file: File, cached: CachedGroup | null) {
+  return downloadGroup(group, file).catch((error: unknown) => {
+    if (!cached) throw error;
+    return cached;
+  });
 }
 
-async function saveCache(file: File, satellites: Satellite[]) {
-  const content: CacheContent = { fetchedAt: Date.now(), records: satellites };
+async function downloadGroup(group: SatelliteGroup, file: File): Promise<CachedGroup> {
+  const satellites = parseSatellites(await queryGroup(group), group);
+  const downloaded = { fetchedAt: Date.now(), satellites };
+  await saveCache(file, downloaded).catch(() => undefined);
+  return downloaded;
+}
+
+async function saveCache(file: File, { fetchedAt, satellites }: CachedGroup) {
+  const content: CacheContent = { fetchedAt, records: satellites };
   await file.write(JSON.stringify(content));
 }
