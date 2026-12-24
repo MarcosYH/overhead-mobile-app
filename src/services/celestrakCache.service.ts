@@ -77,5 +77,7 @@ async function downloadGroup(group: SatelliteGroup, file: File): Promise<CachedG
 
 async function saveCache(file: File, { fetchedAt, satellites }: CachedGroup) {
   const content: CacheContent = { fetchedAt, records: satellites };
-  await file.write(JSON.stringify(content));
+  const draft = new File(`${file.uri}.tmp`);
+  await draft.write(JSON.stringify(content));
+  await draft.move(file, { overwrite: true });
 }
