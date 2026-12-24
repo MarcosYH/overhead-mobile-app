@@ -9,7 +9,7 @@ import { IconFiles, iconFrame } from '@/designSystem/base/icons';
 import { ListRow } from '@/designSystem/components/ListRow/ListRow';
 import { StatusMessage } from '@/designSystem/components/StatusMessage/StatusMessage';
 import { Typography } from '@/designSystem/components/Typography/Typography';
-import type { Launch } from '@/types/launch';
+import type { Launch } from '@/utils/launchParser';
 import { formatLaunchDelay } from '@/utils/launchFormat';
 
 type LaunchListProps = {

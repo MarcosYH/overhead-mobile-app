@@ -1,5 +1,12 @@
 import type { ChipOption } from '@/designSystem/components/FilterChips/FilterChips';
-import type { Launch, LaunchFilters, LaunchPeriod } from '@/types/launch';
+import type { Launch } from '@/utils/launchParser';
+
+export type LaunchPeriod = 'week' | 'month' | 'all';
+
+export type LaunchFilters = {
+  provider: string;
+  period: LaunchPeriod;
+};
 
 export const LAUNCH_PERIODS = [
   { value: 'week', label: '7 jours' },

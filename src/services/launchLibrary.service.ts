@@ -1,4 +1,4 @@
-import type { Launch } from '@/types/launch';
+import type { Launch } from '@/utils/launchParser';
 import { parseLaunches } from '@/utils/launchParser';
 
 const CACHE_DURATION = 30 * 60 * 1000;

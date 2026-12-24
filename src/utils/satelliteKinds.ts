@@ -1,5 +1,8 @@
 import type { ThemeColor } from '@/designSystem/abstracts/colors';
-import type { SatelliteGroup, SatelliteKind } from '@/types/satellite';
+
+export type SatelliteGroup = 'STATIONS' | 'VISUAL' | 'IRIDIUM-33-DEBRIS';
+
+export type SatelliteKind = 'station' | 'satellite' | 'debris';
 
 export const SATELLITE_KINDS = [
   { kind: 'station', group: 'STATIONS', label: 'Stations', single: 'Station spatiale', color: 'kindStation' },

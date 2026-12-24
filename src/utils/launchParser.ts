@@ -1,5 +1,30 @@
-import type { Launch } from '@/types/launch';
-import { isRecord } from '@/utils/typeGuards';
+export type Launch = {
+  id: string;
+  net: number;
+  windowStart: number | null;
+  windowEnd: number | null;
+  precision: string | null;
+  status: string;
+  rocket: string;
+  mission: string;
+  missionType: string | null;
+  missionDescription: string | null;
+  orbit: string | null;
+  provider: string;
+  location: string;
+  pad: string | null;
+  country: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  image: string | null;
+  thumbnail: string | null;
+  mapImage: string | null;
+  videoUrl: string | null;
+  live: boolean;
+  probability: number | null;
+  weather: string | null;
+  orbitalCountYear: number | null;
+};
 
 type RawLaunch = Record<string, unknown> & {
   id: string;
@@ -98,4 +123,8 @@ function isRawLaunch(value: unknown): value is RawLaunch {
     typeof value.net === 'string' &&
     Number.isFinite(Date.parse(value.net))
   );
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
 }

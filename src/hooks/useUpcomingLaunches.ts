@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { fetchUpcomingLaunches } from '@/services/launchLibrary.service';
-import type { Launch } from '@/types/launch';
+import type { Launch } from '@/utils/launchParser';
 import { mockLaunches, USE_LAUNCHES_MOCK } from '@/utils/launchMock';
 
 type LaunchesState = {

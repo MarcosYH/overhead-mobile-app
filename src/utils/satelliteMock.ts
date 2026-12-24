@@ -1,6 +1,7 @@
 import satellitesMock from '@/data/mocks/satellitesMock.json';
 import type { TrackedObject } from '@/services/globeObjects.service';
-import type { Satellite, SatelliteGroup } from '@/types/satellite';
+import type { Satellite } from '@/utils/satelliteParser';
+import type { SatelliteGroup } from '@/utils/satelliteKinds';
 import { parseSatellites } from '@/utils/satelliteParser';
 
 export const USE_SATELLITES_MOCK = process.env.EXPO_PUBLIC_SATELLITES_MOCK === 'true';

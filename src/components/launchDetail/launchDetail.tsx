@@ -9,7 +9,7 @@ import { InfoCard, type InfoRow } from '@/designSystem/components/InfoCard/InfoC
 import { Typography } from '@/designSystem/components/Typography/Typography';
 import { ValueTile } from '@/designSystem/components/ValueTile/ValueTile';
 import { useClock } from '@/hooks/useClock';
-import type { Launch } from '@/types/launch';
+import type { Launch } from '@/utils/launchParser';
 import {
   countdownParts,
   formatLaunchDate,

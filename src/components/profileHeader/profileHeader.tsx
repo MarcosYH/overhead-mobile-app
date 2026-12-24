@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { styles } from '@/components/profileHeader/profileHeader.style';
 import { Typography } from '@/designSystem/components/Typography/Typography';
-import type { CurrentPlace } from '@/types/place';
+import type { CurrentPlace } from '@/hooks/useCurrentPlace';
 import { formatCoordinates, formatNumber } from '@/utils/satelliteFormat';
 
 type ProfileHeaderProps = {

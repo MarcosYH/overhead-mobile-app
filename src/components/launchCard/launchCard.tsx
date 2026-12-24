@@ -6,7 +6,7 @@ import { LaunchBadges } from '@/components/launchBadges/launchBadges';
 import { styles } from '@/components/launchCard/launchCard.style';
 import { Typography } from '@/designSystem/components/Typography/Typography';
 import { ValueTile } from '@/designSystem/components/ValueTile/ValueTile';
-import type { Launch } from '@/types/launch';
+import type { Launch } from '@/utils/launchParser';
 import { countdownParts, formatLaunchDate, isPreciseTime } from '@/utils/launchFormat';
 
 type LaunchCardProps = {

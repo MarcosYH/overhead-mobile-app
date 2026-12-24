@@ -1,7 +1,8 @@
 import { FilterChips } from '@/designSystem/components/FilterChips/FilterChips';
 import { FilterSection } from '@/designSystem/components/FilterSection/FilterSection';
 import { FilterSheet } from '@/designSystem/components/FilterSheet/FilterSheet';
-import type { SatelliteFilters as Filters, SatellitePass } from '@/types/satellite';
+import type { SatelliteFilters as Filters } from '@/utils/satelliteFilters';
+import type { SatellitePass } from '@/context/satellitePasses';
 import { kindChips, SATELLITE_ZONES } from '@/utils/satelliteFilters';
 
 type SatelliteFiltersProps = {

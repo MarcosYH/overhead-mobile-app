@@ -1,7 +1,16 @@
 import type { ChipOption } from '@/designSystem/components/FilterChips/FilterChips';
-import type { KindFilter, SatelliteFilters, SatellitePass, SatelliteZone } from '@/types/satellite';
+import type { SatellitePass } from '@/context/satellitePasses';
 import { PASS_ELEVATION_DEGREES } from '@/utils/satellite-predictions';
-import { SATELLITE_KINDS } from '@/utils/satelliteKinds';
+import { SATELLITE_KINDS, type SatelliteKind } from '@/utils/satelliteKinds';
+
+export type SatelliteZone = 'all' | 'nearby' | 'lowOrbit';
+
+export type KindFilter = SatelliteKind | 'all';
+
+export type SatelliteFilters = {
+  kind: KindFilter;
+  zone: SatelliteZone;
+};
 
 export const SATELLITE_ZONES = [
   { value: 'all', label: 'Tout' },

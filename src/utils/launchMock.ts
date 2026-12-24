@@ -1,5 +1,5 @@
 import launchesMock from '@/data/mocks/launchesMock.json';
-import type { Launch } from '@/types/launch';
+import type { Launch } from '@/utils/launchParser';
 import { parseLaunches } from '@/utils/launchParser';
 
 export const USE_LAUNCHES_MOCK = process.env.EXPO_PUBLIC_LAUNCHES_MOCK === 'true';

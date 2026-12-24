@@ -1,5 +1,6 @@
-import type { Satellite } from '@/types/satellite';
-import { isRecord } from '@/utils/typeGuards';
+import type { OMMJsonObject } from 'satellite.js';
+
+export type Satellite = OMMJsonObject & { NORAD_CAT_ID: number };
 
 const NUMERIC_FIELDS = [
   'MEAN_MOTION',
@@ -41,4 +42,8 @@ function isSatellite(value: unknown): value is Satellite {
 
 function isNumber(value: unknown) {
   return (typeof value === 'number' || typeof value === 'string') && Number.isFinite(Number(value));
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
 }

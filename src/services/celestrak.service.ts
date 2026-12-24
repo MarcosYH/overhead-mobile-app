@@ -1,4 +1,5 @@
-import type { Satellite, SatelliteGroup } from '@/types/satellite';
+import type { Satellite } from '@/utils/satelliteParser';
+import type { SatelliteGroup } from '@/utils/satelliteKinds';
 import { parseSatellites } from '@/utils/satelliteParser';
 
 const CACHE_DURATION = 2 * 60 * 60 * 1000;

@@ -1,4 +1,4 @@
-import type { SatellitePrediction } from '@/types/satellite';
+import type { SatellitePrediction } from '@/utils/satellite-predictions';
 import { PASS_ELEVATION_DEGREES } from '@/utils/satellite-predictions';
 
 export function formatSummary(prediction: SatellitePrediction, now: number) {

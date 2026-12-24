@@ -4,7 +4,9 @@ import { styles } from '@/components/satelliteDetail/satelliteDetail.style';
 import { DataColumns } from '@/designSystem/components/DataColumns/DataColumns';
 import { InfoCard, type InfoRow } from '@/designSystem/components/InfoCard/InfoCard';
 import { useClock } from '@/hooks/useClock';
-import type { ObserverLocation, Satellite, SatellitePass, SatellitePassWindow } from '@/types/satellite';
+import type { ObserverLocation, SatellitePassWindow } from '@/utils/satellite-predictions';
+import type { Satellite } from '@/utils/satelliteParser';
+import type { SatellitePass } from '@/context/satellitePasses';
 import { describePass, describePosition, PASS_ELEVATION_DEGREES, predictSatellite } from '@/utils/satellite-predictions';
 import {
   formatAltitude,

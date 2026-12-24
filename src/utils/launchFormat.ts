@@ -1,5 +1,5 @@
 import type { ThemeColor } from '@/designSystem/abstracts/colors';
-import type { Launch } from '@/types/launch';
+import type { Launch } from '@/utils/launchParser';
 import { formatClock } from '@/utils/satelliteFormat';
 
 const MINUTE_MS = 60_000;

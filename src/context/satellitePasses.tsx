@@ -2,17 +2,18 @@ import * as Location from 'expo-location';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
 import { fetchSatellites } from '@/services/celestrak.service';
-import type {
-  ObserverLocation,
-  Satellite,
-  SatelliteGroup,
-  SatelliteKind,
-  SatellitePass,
-  SatellitePrediction,
-} from '@/types/satellite';
+import type { ObserverLocation, SatellitePrediction } from '@/utils/satellite-predictions';
+import type { Satellite } from '@/utils/satelliteParser';
+import type { SatelliteGroup, SatelliteKind } from '@/utils/satelliteKinds';
 import { PASS_ELEVATION_DEGREES, predictSatellite } from '@/utils/satellite-predictions';
 import { mockSatellites, USE_SATELLITES_MOCK } from '@/utils/satelliteMock';
 import { SATELLITE_KINDS } from '@/utils/satelliteKinds';
+
+export type SatellitePass = {
+  satellite: Satellite;
+  kind: SatelliteKind;
+  prediction: SatellitePrediction;
+};
 
 type PassesState = {
   passes: SatellitePass[];
