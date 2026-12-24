@@ -102,13 +102,14 @@ src/
 
 | Source | Utilisation | Limite |
 | --- | --- | --- |
-| [CelesTrak](https://celestrak.org) | Éléments orbitaux des stations, satellites visibles et débris | Cache de 2 h dans l'app |
+| [CelesTrak](https://celestrak.org) | Éléments orbitaux des stations, satellites visibles et débris | Cache de 24 h dans l'app |
 | [Launch Library 2](https://thespacedevs.com/llapi) | Prochains lancements | 15 requêtes / h en accès gratuit, cache de 30 min |
 
 ## Documentation
 
 - [Règles de développement](docs/devGuidelines.md) : conventions de nommage, structure, services
 - [Design system](docs/designSystem.md) : couleurs, typographie, espacements et composants
+- [Données du globe](docs/globeData.md) : source CelesTrak, cache, calcul des positions et filtres
 
 Avant d'ouvrir une pull request, vérifie que `npx expo lint` et `npx tsc --noEmit` passent sans erreur.
 
