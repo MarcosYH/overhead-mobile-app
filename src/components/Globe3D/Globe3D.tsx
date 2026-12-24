@@ -112,7 +112,7 @@ type ViewHolder = RefObject<CameraFlight | null>;
 
 const ZOOM_RATIO = 0.5;
 const ZOOM_MIN_DISTANCE = 300_000;
-const ZOOM_MAX_DISTANCE = 40_000_000;
+const ZOOM_MAX_DISTANCE = 150_000_000;
 const FOCUS_HEIGHT = 3_000_000;
 const USER_PIN = 'userPosition';
 const PIN_SIZE = 12;
@@ -267,6 +267,7 @@ function mountGlobe(
   widget.scene.backgroundColor = Color.fromCssColorString(Colors.backgroundDarker);
   widget.scene.globe.showGroundAtmosphere = false;
   widget.scene.fog.enabled = false;
+  widget.scene.screenSpaceCameraController.maximumZoomDistance = ZOOM_MAX_DISTANCE;
   widgetHolder.current = widget;
   const markers = widget.scene.primitives.add(new PointPrimitiveCollection());
   markersHolder.current = markers;
