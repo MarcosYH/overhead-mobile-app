@@ -2,8 +2,8 @@ import { View } from 'react-native';
 
 import { markerTone, styles } from '@/components/CategoryCounter/CategoryCounter.style';
 import { Typography } from '@/designSystem/components/Typography/Typography';
-import { CategoryTones, type TrackedObjectCategory } from '@/services/globeObjects.service';
 import type { CategoryCounts, CategorySelection } from '@/hooks/useObjectFilters';
+import { CategoryTones, type TrackedObjectCategory } from '@/utils/trackedObjects';
 
 type CategoryCounterProps = {
   counts: CategoryCounts;

@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 
+import { useGlobeObjects } from '@/hooks/useGlobeObjects';
 import { filterObjects, useObjectFilters } from '@/hooks/useObjectFilters';
-import { useTrackedObjects } from '@/hooks/useTrackedObjects';
 
 export function useVisibleObjects() {
-  const { objects } = useTrackedObjects();
+  const { objects } = useGlobeObjects();
   const filters = useObjectFilters();
   const { categories, scope, observer } = filters;
   const visible = useMemo(

@@ -22,7 +22,7 @@ Chaque composant vit dans son propre dossier en PascalCase, qui contient deux fi
 ## Code
 
 - Noms de 4 lettres minimum.
-- Dossiers et fichiers de composants en PascalCase ; tous les autres fichiers en camelCase : routes de `src/app/` (elles deviennent les URL, ex. `profil.tsx`), hooks (`useTrackedObjects.ts`), `src/utils/`, `src/services/` (`<nom>.service.ts`), `src/constants/`, `abstracts/` et `base/` du design system, assets.
+- Dossiers et fichiers de composants en PascalCase ; tous les autres fichiers en camelCase : routes de `src/app/` (elles deviennent les URL, ex. `profil.tsx`), hooks (`useGlobeObjects.ts`), `src/utils/`, `src/services/` (`<nom>.service.ts`), `src/constants/`, `abstracts/` et `base/` du design system, assets.
 - Sous Windows (insensible à la casse), renommer en deux temps (`git mv nom nomTemp` puis `git mv nomTemp Nom`) pour que git enregistre le changement de casse.
 - Types juste après les imports, bloc principal en premier, helpers ensuite.
 - Pas de commentaires (sauf exception justifiée).

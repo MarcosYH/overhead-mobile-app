@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-import type { TrackedObject, TrackedObjectCategory } from '@/services/globeObjects.service';
 import { useUserPosition } from '@/hooks/useUserPosition';
 import { OrbitCalculator, type Observer } from '@/utils/orbitCalculator';
+import type { TrackedObject, TrackedObjectCategory } from '@/utils/trackedObjects';
 
 export type ObjectScope = 'nearby' | 'lowOrbit' | 'everything';
 export type ObjectFilters = ReturnType<typeof useObjectFilters>;

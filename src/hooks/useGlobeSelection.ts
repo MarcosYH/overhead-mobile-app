@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
-import { noradIdOf, type TrackedObject } from '@/services/globeObjects.service';
 import { OrbitCalculator } from '@/utils/orbitCalculator';
+import { noradIdOf, type TrackedObject } from '@/utils/trackedObjects';
 
 export function useGlobeSelection(visible: TrackedObject[]) {
   const [selectedId, setSelectedId] = useState<number | null>(null);

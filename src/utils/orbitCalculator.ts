@@ -12,7 +12,7 @@ import {
   type GeodeticLocation,
 } from 'satellite.js';
 
-import { noradIdOf, type TrackedObject, type TrackedObjectCategory } from '@/services/globeObjects.service';
+import { noradIdOf, type TrackedObject, type TrackedObjectCategory } from '@/utils/trackedObjects';
 
 export type GeodeticPosition = {
   noradId: number;
