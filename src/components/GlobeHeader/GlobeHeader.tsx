@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { styles } from '@/components/GlobeHeader/GlobeHeader.style';
-import { ObjectLegend } from '@/components/ObjectLegend/ObjectLegend';
+import { KindCounter } from '@/components/KindCounter/KindCounter';
 import { Checkbox } from '@/designSystem/components/Checkbox/Checkbox';
 import { Dropdown } from '@/designSystem/components/Dropdown/Dropdown';
 import { Radio } from '@/designSystem/components/Radio/Radio';
@@ -43,7 +43,7 @@ export function GlobeHeader({ counts, filters }: GlobeHeaderProps) {
           />
         </View>
       </Dropdown>
-      <ObjectLegend counts={counts} kinds={kinds} />
+      <KindCounter counts={counts} kinds={kinds} />
     </View>
   );
 }

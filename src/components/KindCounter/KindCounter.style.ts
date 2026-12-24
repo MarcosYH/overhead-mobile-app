@@ -6,6 +6,12 @@ import { Radius, Spacing } from '@/designSystem/abstracts/layout';
 const MarkerSize = 14;
 
 export const styles = StyleSheet.create({
+  counter: {
+    alignItems: 'flex-end',
+    gap: Spacing.tiny,
+    paddingHorizontal: Spacing.medium,
+    paddingVertical: Spacing.small,
+  },
   entry: {
     flexDirection: 'row',
     alignItems: 'center',
