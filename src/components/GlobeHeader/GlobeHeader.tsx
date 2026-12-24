@@ -1,12 +1,12 @@
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
 
-import { styles } from '@/components/GlobeHeader/GlobeHeader.style';
+import { scopeFrame, styles } from '@/components/GlobeHeader/GlobeHeader.style';
 import { CategoryCounter } from '@/components/CategoryCounter/CategoryCounter';
 import type { ObjectScope } from '@/components/Globe3D/Globe3D';
 import { Colors } from '@/designSystem/abstracts/colors';
 import { Checkbox } from '@/designSystem/components/Checkbox/Checkbox';
 import { Dropdown } from '@/designSystem/components/Dropdown/Dropdown';
-import { Radio } from '@/designSystem/components/Radio/Radio';
+import { FilterChips, type ChipOption } from '@/designSystem/components/FilterChips/FilterChips';
 import type { ObjectFilters } from '@/hooks/useObjectFilters';
 import type { CategoryCounts } from '@/utils/trackedObjects';
 
@@ -17,17 +17,18 @@ type GlobeHeaderProps = {
   onRefresh: () => void;
 };
 
-const ScopeLabels: Record<ObjectScope, string> = {
-  everything: 'Tout',
-  nearby: 'Autour de moi',
-  lowOrbit: 'Orbite basse',
-  mediumOrbit: 'Orbite moyenne',
-  highOrbit: 'Orbite haute',
-};
+const ScopeOptions: ChipOption<ObjectScope>[] = [
+  { value: 'everything', label: 'Tout' },
+  { value: 'nearby', label: 'Autour de moi' },
+  { value: 'lowOrbit', label: 'Orbite basse' },
+  { value: 'mediumOrbit', label: 'Orbite moyenne' },
+  { value: 'highOrbit', label: 'Orbite haute' },
+];
 
 export function GlobeHeader({ counts, filters, refreshing, onRefresh }: GlobeHeaderProps) {
   const { criteria, toggleCategory, selectScope } = filters;
   const { categories, scope } = criteria;
+  const { width } = useWindowDimensions();
   return (
     <ScrollView
       style={styles.pullArea}
@@ -43,15 +44,8 @@ export function GlobeHeader({ counts, filters, refreshing, onRefresh }: GlobeHea
         />
         <Checkbox label="Débris" selected={categories.debris} onPress={() => toggleCategory('debris')} />
         <View style={styles.divider} />
-        <View accessibilityRole="radiogroup">
-          {(Object.keys(ScopeLabels) as ObjectScope[]).map((option) => (
-            <Radio
-              key={option}
-              label={ScopeLabels[option]}
-              selected={scope === option}
-              onPress={() => selectScope(option)}
-            />
-          ))}
+        <View style={scopeFrame(width)}>
+          <FilterChips options={ScopeOptions} selected={[scope]} onPress={selectScope} />
         </View>
       </Dropdown>
       <CategoryCounter counts={counts} categories={categories} />

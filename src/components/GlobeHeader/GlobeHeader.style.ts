@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { Colors } from '@/designSystem/abstracts/colors';
 import { Layers, Spacing } from '@/designSystem/abstracts/layout';
@@ -20,3 +20,10 @@ export const styles = StyleSheet.create({
     backgroundColor: Colors.backgroundDarker,
   },
 });
+
+export function scopeFrame(screenWidth: number): ViewStyle {
+  return {
+    maxWidth: screenWidth - 2 * (Spacing.xlarge + Spacing.medium),
+    paddingVertical: Spacing.small,
+  };
+}
